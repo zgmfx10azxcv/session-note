@@ -25,7 +25,7 @@ function renderLanguage(){
   if(next===locale)return;
   locale=next;
   document.documentElement.lang=locale;
-  document.title=t('appName');
+  document.title=el('heading').title=t('appName');
   document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(node.dataset.i));
   for(const [id,key] of Object.entries({refresh:'refresh',history:'historyLabel',settings:'settings',hideSettings:'close'})){
     el(id).title=t(key);el(id).setAttribute('aria-label',t(key));
@@ -77,11 +77,33 @@ const pick=ks=>Object.fromEntries(ks.map(k=>[k,el(k).value]));
 let current=null, conflict=null, past=null, composing=false, connected=false, saving=null,
   loading=false, readingHistory=false, failed=false, pending=null, lastWrite=0, ended=false;
 
+const checkbox=el('checked');
+let checking=null,checkEpoch=0;
+checkbox.onchange=async()=>{
+  if(!current||ended||checking)return;
+  const {binding}=current,checked=checkbox.checked;
+  checkbox.disabled=true;
+  el('checkError').hidden=true;
+  checkEpoch++;
+  checking=rpc('set_note_checked',{binding,checked});
+  try{
+    const result=await checking;
+    if(result.binding!==binding||result.checked!==checked)throw new PanelError('saveError');
+  }catch{
+    if(!ended){
+      checkbox.checked=!checked;
+      el('checkError').hidden=false;
+    }
+  }finally{
+    checking=null;checkEpoch++;draftButtons();
+  }
+};
+
 // The preview stays out of the editor until the user accepts it.
 let generation=null, draft=null;
 const draftPane=el('suggestion');
 const picker=el('model');
-let fetchingModels=false,modelState='initial',lastModelLoad=0;
+let fetchingModels=false,modelState='initial',lastModelLoad=0,modelRetryDelay=0;
 // Only display messages from our panel or our server, never raw transport errors.
 class PanelError extends Error {}
 const errorKey=(e,fallback)=>e instanceof PanelError?e.message:fallback;
@@ -108,9 +130,10 @@ function displayChatName(name){
   node.title=label;
   node.hidden=!text;
 }
-async function loadModels(){
+async function loadModels(manual=false){
   if(!connected||!current||ended||fetchingModels||generation||draft||past)return;
   const binding=current.binding;
+  const firstLookup=modelState==='initial'&&current.revision===0;
   const previous=modelState==='ready'?picker.value:'';
   fetchingModels=true;
   el('modelWarning').hidden=true;
@@ -137,18 +160,27 @@ async function loadModels(){
   }catch(e){
     if(ended)return;
     if(e.message==='switched')return stopPanel('switched');
-    modelState='error';
-    picker.replaceChildren(new Option(t('unavailable'),'-'));picker.options[0].dataset.i='unavailable';
-    setLabel('modelMessage',errorKey(e,'list'));
-    el('modelWarning').hidden=false;
+    // The host can assign an ID before the first turn is readable on disk.
+    const code=errorKey(e,'list');
+    const waiting=!manual&&(firstLookup||modelState==='waiting')&&['history','empty'].includes(code);
+    modelState=waiting?'waiting':'error';
+    const label=waiting?'choose':'unavailable';
+    picker.replaceChildren(new Option(t(label),'-'));picker.options[0].dataset.i=label;
+    if(waiting){
+      modelRetryDelay=Math.min(60000,modelRetryDelay*2||8000);
+    }else{
+      setLabel('modelMessage',code);
+      el('modelWarning').hidden=false;
+    }
   }finally{
     lastModelLoad=Date.now();fetchingModels=false;
     if(!ended)updatePicker();
   }
 }
 picker.onchange=()=>{if(!draftPane.hidden&&!generation&&!draft)closeDraft();updatePicker()};
-el('reloadModels').onclick=loadModels;
+el('reloadModels').onclick=()=>loadModels(true);
 function draftButtons(){
+  checkbox.disabled=!current||!!(ended||checking||past||readingHistory||failed);
   el('settings').disabled=!current||ended;
   el('uiLanguage').disabled=writingPrefs;
   el('summaryLanguage').disabled=writingPrefs||!!generation;
@@ -248,7 +280,7 @@ function stamp(message,state='ok'){
     setLabel('status',message);
     clock.textContent='';
     clock.removeAttribute('datetime');
-    line.removeAttribute('title');
+    line.title=t(message);
   }
   el('history').disabled=!current||current.revision<2||!!(past||conflict||saving||loading||failed||changed().length);
   el('refresh').disabled=!!(past||conflict||saving||loading||!connected);
@@ -283,6 +315,7 @@ function stopPanel(reason){
   clearTimeout(pending);
   current=conflict=past=initialResult=null;
   closeDraft();displayChatName('');
+  checkbox.checked=false;el('checkError').hidden=true;
   for(const key of keys)el(key).value='';
   for(const id of ['diff','olderText','when'])el(id).replaceChildren();
   for(const id of ['editor','past','languages','modelWarning'])el(id).hidden=true;
@@ -331,7 +364,7 @@ function unpack(result){
   return data;
 }
 async function rpc(name,args={},options={}){
-  const epoch=prefsEpoch;
+  const epoch=prefsEpoch,checkedAt=checkEpoch;
   if(ended)throw new PanelError('switched');
   if(current&&(name==='load_note_panel'||name==='save_note_panel'))args.binding=current.binding;
   let result;
@@ -344,7 +377,10 @@ async function rpc(name,args={},options={}){
     if(e instanceof PanelError&&(e.message==='switched'||(current&&e.message==='notSavedChat')))stopPanel('switched');
     throw e;
   }
-  if(name==='load_note_panel'&&prefsEpoch===epoch)syncPrefs(result.preferences);
+  if(name==='load_note_panel'){
+    if(prefsEpoch===epoch)syncPrefs(result.preferences);
+    if(checkedAt===checkEpoch&&!checking)checkbox.checked=!!result.checked;
+  }
   return result;
 }
 let refreshing=null;
@@ -420,7 +456,7 @@ el('refresh').onclick=el('retry').onclick=async()=>{
   failed=false;el('problem').hidden=true;
   if(past)exitHistory();
   await refresh();
-  void loadModels();
+  void loadModels(true);
 };
 function resolveField(useSaved){
   if(!conflict||ended)return;
@@ -515,13 +551,14 @@ function receiveNote(result){
   try{
     const data=unpack(result);
     if(current&&data.note&&current.binding!==data.note.binding)return stopPanel('switched');
-    if(!current){syncPrefs(data.preferences);display(data.note)}
+    if(!current){syncPrefs(data.preferences);checkbox.checked=!!data.checked;display(data.note)}
   }catch(e){if(current)stopPanel('switched');else report(e)}
 }
 app.ontoolresult=receiveNote;
 app.onteardown=async()=>{
   if(ended)return {};
   closeDraft();composing=false;
+  if(checking)await checking.catch(()=>{});
   await flush();
   if(current&&changed().length)throw new Error(t('unsaved'));
   ended=true;historyEpoch++;
@@ -554,7 +591,11 @@ async function start(){
   connected=true;
   if(initialResult){const result=initialResult;initialResult=null;receiveNote(result)}
   setTimeout(()=>{if(!failed&&(!current||!changed().length))void refresh()},300);
-  setInterval(()=>{if(!ended&&!document.hidden&&current&&(failed||!changed().length))void refresh()},9000);
+  setInterval(()=>{
+    if(ended||document.hidden||!current)return;
+    if(failed||!changed().length)void refresh();
+    if(!failed&&modelState==='waiting'&&Date.now()-lastModelLoad>=modelRetryDelay)void loadModels();
+  },9000);
 }
 renderLanguage();
 start().catch(report);

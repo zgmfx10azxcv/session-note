@@ -1,4 +1,4 @@
-# Session Note 0.6.8
+# Session Note 0.6.10
 
 ## Sidebar
 
@@ -6,7 +6,7 @@ The sole entry point is the thread panel. The server exposes no global view or c
 
 Session Note is a multilingual, on-demand panel for local Codex conversations in ChatGPT for Mac. Opening the panel, editing notes, and switching chats never add a message to the chat or place text in the composer.
 
-The panel heading aligns with the leading edge of the field icons. Both the summary button and model selector are 42 CSS pixels tall. The editor shows **Session Goal** followed by **Working Notes**. A horizontal divider separates the editor from the action row. **Summarize** takes the wider left side. The native model selector on the right displays the full catalog name on a single line. Narrow windows reduce padding, icon widths, and type size before shortening any text. The selector retains the full model name in its menu and tooltip.
+The checkbox before the panel heading aligns with the leading edge of the field icons. The checkbox, heading, status and three header actions share one row at every width. Narrow panels keep the time in the status tooltip and truncate long labels with an ellipsis. Hovering reveals their complete text. Both the summary button and model selector are 42 CSS pixels tall. The editor shows **Session Goal** followed by **Working Notes**. A horizontal divider separates the editor from the action row. **Summarize** takes the wider left side. The native model selector on the right displays the full catalog name on a single line. Narrow windows reduce padding, icon widths, and type size before shortening any text. The selector retains the full model name in its menu and tooltip.
 
 The status dot uses opaque `#0081FB` in both themes. During writes it uses the muted blue-gray hint color. Errors retain the warm warning color. The light theme mixes 73% of the base blue with black for controls, the dark theme mixes 38% with white. Goal fills use 8.5% and 23% blue respectively against the panel background.
 
@@ -21,6 +21,7 @@ The panel-only set_note_language tool validates its chat binding and one allowed
 The stdio MCP server binds a note to the current chat ID supplied by the host. Tool arguments cannot select another chat. The SQLite store lives outside the versioned plugin directory. It retains up to 80 revisions and uses a revision token to detect stale writes.
 
 - The thread entry point `open_thread_notes` loads the current note. The panel reads current and older versions with `load_note_panel` and edits fields with `save_note_panel`.
+- The panel-only tool `set_note_checked` requires the chat binding and a boolean. The `checked_notes` table contains the scopes of checked chats. The launcher and refresh responses include the current checkbox state even when the text is unchanged. Toggling the checkbox leaves revisions, timestamps and assistant tools unchanged. Restoring a revision preserves the checkbox.
 - The assistant reads with `read_thread_note` and updates only the intended fields with `update_thread_note`. Neither tool exposes retired fields.
 - User text stays in its original language. Opening the editor never triggers a translation or a summary.
 
@@ -33,6 +34,8 @@ After the initial read, panel loads and saves include the current binding. The s
 Overlapping edits are resolved one field at a time. Changes to other fields survive either choice. The normal teardown request waits for queued writes and reports an error for unresolved changes. A forced process exit cannot guarantee delivery. History navigation disables restore during a read. Leaving the history view invalidates outstanding reads.
 
 ## Summaries
+
+When the initial automatic model lookup returns `history` or `empty` for a chat with no note revisions, the editor remains available. The model picker and summary button wait for chat data. The visible panel retries at increasing intervals. Manual refreshes, failures after a successful lookup, and account or network errors retain their warnings.
 
 The private panel tool `list_summary_models` reads the chat’s saved name and model with `thread/read` using `includeTurns: false`, checks the account type with `account/read`, and pages through visible OpenAI text models with `model/list`. The chat name is returned only in panel metadata after the host thread ID has been checked. It stays out of the note, history, summary prompt and tab label. Empty names do not fall back to transcript previews. Model names come from the account catalog. A new panel defaults to the current chat model if available.
 

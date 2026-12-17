@@ -1,5 +1,17 @@
 # Changes
 
+## 0.6.10 · macOS beta
+
+- Install and update through the Codex CLI using the Git tag. Retire the ZIP installer and archive build.
+- Keep the checkbox, heading, status and all three actions on the first row at every width. Reserve the second row for the chat name.
+- Move the timestamp to the status tooltip when space is limited. Long labels retain their full text on hover.
+
+## 0.6.9 · macOS beta
+
+- Add a per-chat checkbox before the heading. Leave text and revision history unchanged when it is toggled.
+- Increase the spacing around the status dot and let long status labels wrap.
+- Retry the initial chat lookup quietly when a new conversation has no readable history yet.
+
 ## 0.6.8 · macOS beta
 
 - Use an opaque #0081FB saved indicator and a matching blue palette for the sidebar and launcher. Maintain separate light and dark shades and keep warnings warm.

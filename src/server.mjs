@@ -50,10 +50,11 @@ registerAppResource(mcp,'Session Note',uri,{description:'Edit notes for this cha
     _meta:{ui:{prefersBorder:false,csp:{connectDomains:[],resourceDomains:[]}},
       'openai/ui':{preferredDisplayMode:'fullscreen',availableDisplayModes:['fullscreen']}}}]
 }));
+const panelState=scope=>({preferences:store.preferences(),checked:store.isChecked(scope)});
 const launcher=registerAppTool(mcp,'open_thread_notes',{
   title:entryTitle(savedUI(),automatic),description:'Open Session Note for this chat.',inputSchema:{},annotations,icons,
   _meta:{ui:{resourceUri:uri,visibility:['app']},'openai/ui':{entrypoints:[{type:'thread'}]}}
-},bound(scope=>forPanel({ok:true,note:store.read(scope),preferences:store.preferences()})));
+},bound(scope=>forPanel({ok:true,note:store.read(scope),...panelState(scope)})));
 function syncLauncher(preferences,hostLocale){
   if(hostLocale)automatic=hostLocale;
   const title=entryTitle(preferences.ui,automatic);
@@ -63,12 +64,20 @@ mcp.registerTool('load_note_panel',{title:'Load notes',description:'Load the lat
   binding:panelBinding.optional(),revision:z.number().int().min(0).optional(),ifToken:z.string().optional(),hostLocale:hostLanguage
 }),annotations,_meta:privateUI},bound((scope,args)=>{
   if(args.binding&&args.binding!==scope.slice(0,20))return error(switched,'switched');
-  const preferences=store.preferences();
-  syncLauncher(preferences,args.hostLocale);
+  const state=panelState(scope);
+  syncLauncher(state.preferences,args.hostLocale);
   const note=store.read(scope,args.revision);
-  if(args.ifToken===note.token)return forPanel({ok:true,unchanged:true,preferences});
+  if(args.ifToken===note.token)return forPanel({ok:true,unchanged:true,...state});
   if(args.revision!=null&&note.revision!==args.revision)return forPanel({ok:false,code:'expired'});
-  return forPanel({ok:true,note,preferences});
+  return forPanel({ok:true,note,...state});
+}));
+mcp.registerTool('set_note_checked',{
+  title:'Check note',description:'Set the sidebar checkbox for this chat without editing note text.',
+  inputSchema:z.strictObject({binding:panelBinding,checked:z.boolean()}),annotations:writable,_meta:privateUI
+},bound((scope,{binding,checked})=>{
+  if(binding!==scope.slice(0,20))return error(switched,'switched');
+  store.setChecked(scope,checked);
+  return forPanel({binding,checked});
 }));
 mcp.registerTool('save_note_panel',{title:'Save notes',description:'Save the fields edited in the sidebar.',inputSchema:updateSchema.extend({binding:panelBinding.optional()}),annotations:writable,_meta:privateUI},edit('user'));
 const summarizing=new Set();

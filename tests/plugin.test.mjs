@@ -41,7 +41,8 @@ test('面板入口只在對話中顯示，標記與 HTML 完整',async()=>{
   const open=list.find(t=>t.name==='open_thread_notes');
   assert.deepEqual(open._meta['openai/ui'].entrypoints,[{type:'thread'}]);
   assert.deepEqual(open._meta.ui.visibility,['app']);
-  assert.equal(list.length,8);
+  assert.equal(list.length,9);
+  assert.deepEqual(list.find(t=>t.name==='set_note_checked')._meta.ui.visibility,['app']);
   assert.deepEqual(list.flatMap(t=>t._meta?.['openai/ui']?.entrypoints??[]),[{type:'thread'}]);
   assert(!list.some(t=>t.name.includes('library')));
   const resources=(await s.call('resources/list',{})).resources;
@@ -114,6 +115,31 @@ test('同時寫入時僅接受一筆，保留最近 80 個版本',async()=>{
   assert.equal((await one.invoke(a,'load_note_panel',{revision:2}))._meta.threadNotes.code,'expired');
   assert.equal((await one.invoke(a,'load_note_panel',{revision:3}))._meta.threadNotes.note.goal,'1');
  }finally{await Promise.all([one.close(),two.close()])}
+});
+
+test('核取狀態依對話保存，不建立版本或傳給助理',async()=>{
+ const dir=temp(),a=randomUUID(),b=randomUUID();
+ let s=await start(dir);
+ try{
+  const panel=async id=>(await s.invoke(id,'open_thread_notes'))._meta.threadNotes;
+  const {checked,note}=await panel(a);
+  const {binding,token}=note;
+  assert.equal(checked,false);
+  assert((await s.invoke(b,'set_note_checked',{binding,checked:true})).isError);
+  assert((await s.invoke(a,'set_note_checked',{binding,checked:'true'})).isError);
+  assert((await s.invoke(a,'set_note_checked',{binding,checked:true}))._meta.threadNotes.checked);
+  await s.close();s=await start(dir);
+  assert.equal((await panel(b)).checked,false);
+  assert.deepEqual((await panel(a)).note,note);
+  const state=(await s.invoke(a,'load_note_panel',{ifToken:token}))._meta.threadNotes;
+  assert(state.unchanged&&state.checked);
+  assert.deepEqual((await s.invoke(a,'read_thread_note')).structuredContent,{...note,summaryLanguage:'auto'});
+  await s.invoke(a,'update_thread_note',{token,goal:'A'});
+  assert.equal((await panel(a)).checked,true);
+  await s.invoke(a,'set_note_checked',{binding,checked:false});
+  assert.equal((await panel(a)).checked,false);
+  assert.equal((await panel(a)).note.revision,1);
+ }finally{await s.close()}
 });
 
 test('新版只提供兩欄，舊版內容保留在資料庫且不傳到面板或 AI',async()=>{

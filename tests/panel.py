@@ -65,6 +65,7 @@ class Panel(unittest.TestCase):
         self.seq = 0
         self.sid = str(uuid4())
         self.title = "接續 Session Note 專案"
+        self.model_error = None
         self.rpc("initialize", dict(protocolVersion="2025-11-25", capabilities={},
                                     clientInfo=dict(name="panel-test", version="1")))
         self.server.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
@@ -113,6 +114,8 @@ class Panel(unittest.TestCase):
             binding = self.note()["binding"]
             if args["binding"] != binding:
                 return dict(isError=True, content=[], _meta=dict(threadNotesError="switched"))
+            if self.model_error:
+                return dict(isError=True, content=[], _meta=dict(threadNotesError=self.model_error))
             data = dict(binding=binding, chatName=self.title, current="demo",
                         models=[dict(id="demo", name="Demo")])
             if name == "preview_thread_summary":
@@ -128,7 +131,7 @@ class Panel(unittest.TestCase):
         }""", dict(html=(PLUGIN / "panel.html").read_text(), version=version, locale=locale, theme=theme))
         self.page.wait_for_function("window.delivered")
         self.f = self.page.frames[-1]
-        if supported:
+        if supported and not self.model_error:
             expect(self.loc("model")).to_be_enabled()
         return self.f
 
@@ -141,6 +144,105 @@ class Panel(unittest.TestCase):
     def release(self, key):
         self.page.wait_for_function("k=>typeof gates[k]==='function'", arg=key)
         self.page.evaluate("k=>{gates[k]();delete gates[k]}", key)
+
+    def test_checkbox_spacing_and_scope(self):
+        self.open()
+        box = self.f.get_by_role("checkbox", name="對話筆記")
+        expect(box).not_to_be_checked()
+        for width in (320, 350, 375, 430, 520):
+            self.page.set_viewport_size(dict(width=width, height=650))
+            positions = [self.f.locator(s).bounding_box() for s in
+                         ("#checked", "h1", ".stamp i", "#status")]
+            for left, right, gap in zip(positions, positions[1:], (6, 12, 7)):
+                self.assertGreaterEqual(right["x"] - left["x"] - left["width"], gap)
+            self.assertTrue(self.loc("status").evaluate("n=>n.scrollWidth<=n.clientWidth"))
+            self.assertTrue(self.f.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        box.check()
+        expect(box).to_be_enabled()
+        expect(self.loc("status")).to_have_text("尚無筆記")
+        self.assertTrue(self.tool("open_thread_notes")["_meta"]["threadNotes"]["checked"])
+        self.loc("refresh").click()
+        expect(self.loc("refresh")).to_be_enabled()
+        expect(box).to_be_checked()
+        self.sid = str(uuid4())
+        # A pending model lookup may already have detected the change and locked refresh.
+        self.f.evaluate("window.dispatchEvent(new Event('focus'))")
+        expect(self.loc("reason")).to_contain_text("對話已切換")
+        expect(box).to_be_disabled()
+        expect(box).not_to_be_checked()
+
+    def test_header_actions_stay_on_first_line(self):
+        self.title = "調整對話筆記與讀取提示"
+        self.open(theme="dark")
+        for saved in (False, True):
+            if saved:
+                self.loc("goal").fill("Check alignment")
+                expect(self.loc("status")).to_have_text("已儲存")
+            for width in (240, 270, 300, 315, 320, 334, 335, 375, 450):
+                with self.subTest(width=width, saved=saved):
+                    self.page.set_viewport_size(dict(width=width, height=650))
+                    boxes = [self.f.locator(s).bounding_box() for s in
+                             ("#checked", "h1", ".stamp i", "#status", "#refresh", "#history", "#settings")]
+                    centers = [b["y"] + b["height"] / 2 for b in boxes]
+                    self.assertLess(max(centers) - min(centers), 1)
+                    for left, right in zip(boxes, boxes[1:]):
+                        self.assertLessEqual(left["x"] + left["width"], right["x"])
+                    self.assertLessEqual(boxes[-1]["x"] + boxes[-1]["width"], width)
+                    self.assertTrue(self.loc("status").evaluate("n=>n.scrollWidth<=n.clientWidth"))
+                    self.assertGreaterEqual(self.loc("chatName").bounding_box()["y"],
+                                            max(b["y"] + b["height"] for b in boxes))
+                    if saved and width >= 315:
+                        expect(self.loc("savedTime")).to_be_visible()
+
+    def test_checkbox_write_finishes_before_teardown(self):
+        self.open()
+        self.hold("set_note_checked")
+        self.loc("checked").check()
+        self.page.wait_for_function("typeof gates.set_note_checked==='function'")
+        self.page.evaluate("""document.querySelector('iframe').contentWindow.postMessage(
+          {jsonrpc:'2.0',method:'ui/resource-teardown',id:'close-panel',params:{}},'*')""")
+        self.release("set_note_checked")
+        self.page.wait_for_function("window.closedAt")
+        self.assertTrue(self.tool("open_thread_notes")["_meta"]["threadNotes"]["checked"])
+        self.page.evaluate("window.delivered=false")
+        self.open()
+        expect(self.loc("checked")).to_be_checked()
+        self.loc("checked").uncheck()
+        expect(self.loc("checked")).to_be_enabled()
+        self.assertFalse(self.tool("open_thread_notes")["_meta"]["threadNotes"]["checked"])
+        self.assertEqual(self.note()["revision"], 0)
+
+    def test_initial_chat_waits_and_recovers(self):
+        self.model_error = "history"
+        self.page.clock.install()
+        self.open()
+        expect(self.loc("model")).to_have_text("選擇模型")
+        expect(self.loc("modelWarning")).to_be_hidden()
+        expect(self.loc("reloadModels")).to_be_hidden()
+        expect(self.loc("summarize")).to_be_disabled()
+        self.loc("goal").fill("First note")
+        expect(self.loc("status")).to_have_text("已儲存")
+        self.model_error = None
+        self.page.clock.fast_forward(10000)
+        expect(self.loc("summarize")).to_be_enabled()
+        expect(self.loc("goal")).to_have_value("First note")
+        self.model_error = "history"
+        self.loc("refresh").click()
+        expect(self.loc("modelMessage")).to_contain_text("無法讀取對話")
+        expect(self.loc("reloadModels")).to_be_visible()
+
+    def test_existing_note_keeps_history_warning(self):
+        self.update(goal="Existing")
+        self.model_error = "history"
+        self.open()
+        expect(self.loc("modelMessage")).to_contain_text("無法讀取對話")
+        expect(self.loc("reloadModels")).to_be_visible()
+
+    def test_account_error_is_visible_even_without_notes(self):
+        self.model_error = "account"
+        self.open()
+        expect(self.loc("modelMessage")).to_contain_text("請登入")
+        expect(self.loc("reloadModels")).to_be_visible()
 
     def test_title_preview_and_restore(self):
         self.update(goal="Plan")

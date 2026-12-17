@@ -24,7 +24,7 @@ state="$(printf '%s' "$sources" | node -e '
  console.log(!found?"new":found.marketplaceSource?.sourceType==="local"&&
     fs.existsSync(found.root)&&fs.realpathSync(found.root)===process.argv[2]?"same":"conflict");
 ' "$market" "$root")"
-[[ "$state" != conflict ]] || fail "A different local-thread-notes source is already registered. Keep that install or see the source-switch instructions in README.md."
+[[ "$state" != conflict ]] || fail "A different local-thread-notes source is already registered. Keep that install or see the update instructions in README.md."
 printf 'Environment OK. Source: %s\n' "$root"
 [[ "${1:-}" != --check ]] || exit 0
 if [[ "$state" == new ]]; then

@@ -54,7 +54,15 @@ export function openStore(folder = defaultFolder()) {
     CREATE TABLE IF NOT EXISTS notes (
       scope TEXT NOT NULL, rev INTEGER NOT NULL, updated INTEGER NOT NULL,
       author TEXT NOT NULL, entry TEXT NOT NULL, PRIMARY KEY(scope,rev)
+    ) WITHOUT ROWID;
+    CREATE TABLE IF NOT EXISTS checked_notes (
+      scope TEXT PRIMARY KEY
     ) WITHOUT ROWID;`);
+  // A checkmark belongs to the chat, independently of text edits and restores.
+  const isChecked = scope => !!db.prepare('SELECT 1 FROM checked_notes WHERE scope=?').get(scope);
+  function setChecked(scope,checked){
+    db.prepare(checked?'INSERT OR IGNORE INTO checked_notes VALUES(?)':'DELETE FROM checked_notes WHERE scope=?').run(scope);
+  }
   const find = db.prepare('SELECT rev,updated,author,entry FROM notes WHERE scope=? AND rev<=? ORDER BY rev DESC LIMIT 1');
   const put = db.prepare('INSERT INTO notes(scope,rev,updated,author,entry) VALUES(?,?,?,?,?)');
   const prune = db.prepare('DELETE FROM notes WHERE scope=? AND rev<=?');
@@ -108,5 +116,5 @@ export function openStore(folder = defaultFolder()) {
     db.prepare('INSERT OR REPLACE INTO language_preferences (kind,locale) VALUES (?,?)').run(kind,locale);
     return preferences();
   }
-  return {read, save, preferences, setLanguage, close:()=>db.close()};
+  return {read, save, isChecked, setChecked, preferences, setLanguage, close:()=>db.close()};
 }

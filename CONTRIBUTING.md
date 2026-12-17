@@ -1,6 +1,6 @@
 # Contributing
 
-Use a full Git checkout or the source archive. The smaller macOS archive contains the compiled runtime and user documentation. Building requires Node.js 24+, npm and the locked dependencies. Packaging also uses Python 3.9+ with its standard library.
+Use a Git checkout with Node.js 24+, npm and Python 3.9+ for the repository checks.
 
 ## Build and test
 
@@ -8,6 +8,7 @@ Use a full Git checkout or the source archive. The smaller macOS archive contain
 npm ci --ignore-scripts --no-audit --no-fund
 npm run build
 npm run check
+python3 scripts/verify.py
 npm test
 ```
 
@@ -40,6 +41,8 @@ To use an existing headless shell, set `PANEL_BROWSER` to its executable path an
 
 Update the version in the plugin manifest, package manifest, lockfile root, desktop client initialization, documentation and release notes. Preserve the original marketplace and plugin identifiers. Review [SPEC.md](SPEC.md) before changing storage or permissions.
 
-After the checks pass, run `npm run release` in a clean Git checkout. The packager exports committed files from HEAD into two archives under `dist/` and writes SHA-256 digests. The installer archive includes the hidden marketplace folder. Inspect both archives and test the installer from a fresh extraction on a separate macOS profile. A checksum detects changes to a file relative to the checksum list. It does not authenticate the publisher.
+Run `python3 scripts/verify.py` after staging new or removed files. It checks tracked paths, manifest versions, documentation links and both sets of README commands. Test a fresh install and an upgrade from the previous tag in isolated Codex profiles. Confirm that the installed version matches the tag and that fictional notes survive the upgrade.
+
+For local development only, run `bash scripts/install.sh --check` from a persistent checkout. Run `bash scripts/install.sh` to register that checkout in a development profile. Keep it separate from the tagged Git installation.
 
 This project has no automatic publishing job. The verification workflow runs only on pushes, pull requests and manual dispatch. Before a public release, confirm repository ownership, enable private vulnerability reporting, review dependency notices and verify the tagged Git installation. The release body is in [RELEASE.md](RELEASE.md).
