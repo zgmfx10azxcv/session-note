@@ -2,33 +2,33 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
-## 安裝 v0.6.10
+## 安裝 v0.6.12
 
 在 Mac 的終端機執行。需要 Git、支援外掛的 Codex CLI、Node.js 24 以上，以及能透過 HTTPS 讀取此私人儲存庫的 GitHub 帳號。已有舊版請直接看下一段。
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.10 &&
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-## 更新至 v0.6.10
+## 更新至 v0.6.12
 
 先儲存筆記並關閉面板。用 `codex plugin marketplace list --json` 確認 `local-thread-notes` 只供對話筆記使用。下列指令會先檢查新版標籤，再將舊版來源切換到 GitHub，保留本機筆記。若要繼續使用開發用的本機目錄，請略過這段。
 
 ```sh
-git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.10 >/dev/null &&
+git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.12 >/dev/null &&
 codex plugin marketplace remove local-thread-notes &&
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.10 &&
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-安裝或更新後，執行 `codex plugin list --marketplace local-thread-notes --json`，確認 `version` 為 `0.6.10`，且 `installed` 和 `enabled` 都是 `true`。重新開啟面板。若已移除舊來源但下載中斷，恢復連線後重跑安裝指令即可。
+安裝或更新後，執行 `codex plugin list --marketplace local-thread-notes --json`，確認 `version` 為 `0.6.12`，且 `installed` 和 `enabled` 都是 `true`。重新開啟面板。若已移除舊來源但下載中斷，恢復連線後重跑安裝指令即可。
 
 ## 關於對話筆記
 
 在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
 
-**v0.6.10 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.12 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -50,7 +50,7 @@ codex plugin add thread-notes@local-thread-notes
 
 標題左側的核取方框會依對話分別記住勾選狀態。勾選或取消都不會修改筆記內容或新增版本。新對話還沒有可讀取的紀錄時，可以先寫筆記，面板會在背景重試。
 
-核取方框、標題、儲存狀態和三個操作按鈕固定在第一行。空間不足時，將游標停在儲存狀態上即可查看時間。對話名稱固定在下一行，以半形方括號顯示，例如 `[接續 Session Note 專案]`。沒有名稱時會隱藏這一行。標題列和歷史版本都使用本機 24 小時制。將游標停在儲存時間上即可查看日期。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
+第一行顯示核取方框與粗體對話名稱，例如 **[工作坊場地規劃]**。未命名時顯示「對話筆記」。第二行左側顯示儲存狀態和時間，右側依序是重新整理、歷史版本與語言設定。標題列和歷史版本都使用本機 24 小時制。將游標停在儲存時間上即可查看日期。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
 
 按「AI 整理」會把目前對話的節錄送給 ChatGPT，使用你的帳號額度。確認預覽後按「加入筆記」，摘要會附加到工作紀錄，空白的目標也會一併填入。選「捨棄」會保留原筆記。已使用筆記的對話中，助理也能透過工具讀取或記錄已確認的進度。[查看資料流向及刪除方式](PRIVACY.md)。
 

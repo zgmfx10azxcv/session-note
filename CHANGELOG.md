@@ -1,5 +1,15 @@
 # Changes
 
+## 0.6.12 · macOS beta
+
+- Align the checkbox, title, status and action icons with the editor columns.
+- Reduce the gaps above Session Goal and Working Notes, including in short windows.
+
+## 0.6.11 · macOS beta
+
+- Use the bracketed chat name as the bold heading beside the checkbox. Keep the localized app name for unnamed chats.
+- Move the status, save time and three action icons to the second row, including in narrow sidebars.
+
 ## 0.6.10 · macOS beta
 
 - Install and update through the Codex CLI using the Git tag. Retire the ZIP installer and archive build.

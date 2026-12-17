@@ -23,43 +23,36 @@ h1{font-size:19px;letter-spacing:-.02em;font-weight:650}
 svg{display:inline-block;width:17px;height:17px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 .row,label,.actions,button,.stamp,footer{display:flex;align-items:center}
 .row{justify-content:space-between;gap:6px;flex-wrap:wrap}
-header{display:grid;grid-template-columns:fit-content(46%) minmax(0,1fr) max-content;row-gap:3px;align-items:center;padding-inline-start:var(--inset);margin-bottom:15px}
-.heading{grid-area:1/1;display:flex;align-items:center;gap:8px;min-width:0}
+header{--box:16px;--heading-gap:calc(var(--rail) - var(--inset) - var(--box));display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:6px;align-items:center;padding-inline-start:var(--inset);margin-bottom:6px}
+/* Both rows use the editor's icon column and text inset. */
+.heading,.stamp{display:grid;grid-template-columns:var(--box) minmax(0,1fr);column-gap:var(--heading-gap);align-items:center;min-width:0}
+.heading{grid-column:1/-1;min-height:26px}
+header h1{line-height:1.25}
 header h1,#status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .heading label{padding:5px;margin:-5px;cursor:pointer}
-#checked{width:16px;height:16px;margin:0;accent-color:var(--blue);cursor:pointer}
+#checked{width:var(--box);height:var(--box);margin:0;accent-color:var(--blue);cursor:pointer}
 #checked:disabled{cursor:default}
 #checked:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #checkError{color:var(--warn);font-size:13px;margin-bottom:10px}
-.stamp{grid-area:1/2;container-type:inline-size;margin-inline:16px 4px;gap:5px;font-size:12px;color:var(--quiet);min-width:0;line-height:1.4}
-.stamp i{flex:none;margin-inline-end:5px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
-#savedTime{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-/* Preserve the status and actions first. The full time remains in the tooltip. */
-@container (max-width:90px){#savedTime{display:none}}
-@container (max-width:135px){html:not(:lang(zh)) #savedTime{display:none}}
+.stamp{grid-template-columns:var(--box) minmax(0,max-content) max-content;justify-content:start;font-size:12px;color:var(--quiet);line-height:18px}
+.stamp i{justify-self:center;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+#savedTime{white-space:nowrap;font-variant-numeric:tabular-nums}
 #savedTime::before{content:'·';margin-right:5px}
-#chatName{display:flex;grid-column:1/-1;grid-row:2;color:var(--quiet);font-size:15px;line-height:1.45;min-width:0;white-space:nowrap}
+/* Account for the opening bracket's side bearing and the icons' optical center. */
+#chatName{display:flex;margin-inline-start:-1px}
+#chatName,.actions svg{transform:translateY(-.5px)}
 #chatName span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.actions{grid-column:3;grid-row:1;gap:2px;justify-self:end}
-@media(max-width:490px){
-  .stamp{margin-inline-start:14px}
-  #chatName{font-size:14px}
-}
+.actions{gap:2px;justify-self:end}
+header .actions button{min-height:30px;padding-block:0}
 @media(max-width:399px){
   :root{--inset:7px;--rail:28px}
   header h1{font-size:16px}
-  .heading{gap:6px}
-  #checked{width:15px;height:15px}
-  .stamp{margin-inline-start:12px;gap:4px}
+  .heading{min-height:24px}
   #savedTime::before{margin-right:4px}
-}
-@media(max-width:334px){
-  .stamp{font-size:11px}
-  .stamp i{margin-inline-end:3px}
 }
 @media(max-width:279px){
   header h1{font-size:14px}
-  .stamp{margin-inline:8px 2px;gap:3px}
+  .stamp{font-size:11px}
   .actions{gap:0}
   header .actions button{padding-inline:3px}
 }
@@ -83,7 +76,6 @@ textarea::placeholder{color:var(--hint);opacity:1}
 #thought{min-height:7.4em}
 .focus:focus-within{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 43%,transparent)}
 .writing:focus-within label{color:var(--accent)}
-#editor .writing{padding-top:22px}
 footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:1.5;color:var(--quiet);margin-top:14px}
 #problem,#past{padding:13px 14px;background:var(--callout);border-radius:12px;margin-bottom:14px;overflow-wrap:anywhere}
 #problem p{font-size:14px;color:var(--warn);margin-bottom:7px}
@@ -97,7 +89,7 @@ footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:
 #olderText b,#diff b{font-size:12px;color:var(--accent)}
 #editor:disabled{opacity:.66}
 @media(max-width:295px){main{padding:12px}h1{font-size:17px}button{padding:5px}.focus{padding:12px}.actions{gap:0}}
-@media(max-height:550px){main{padding-top:10px}header{margin-bottom:12px}#thought{min-height:4em}.writing{padding-top:12px}footer{margin-top:5px}}
+@media(max-height:550px){main{padding-top:10px}header{margin-bottom:5px}#thought{min-height:4em}#editor .writing{padding-top:12px}footer{margin-top:5px}}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 /* The browser draws each model name exactly as the account catalog provides it. */
@@ -128,7 +120,7 @@ footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:
   footer{font-size:11px;gap:4px}
 }
 @media(max-width:255px){
-  #history span,#summarize svg,footer [aria-hidden]{display:none}
+  #summarize svg,footer [aria-hidden]{display:none}
   main{padding-inline:8px}
   .summary-actions{grid-template-columns:minmax(0,1fr) fit-content(48.5%);gap:4px}
   #model{font-size:11px;padding:0 12px 0 3px;letter-spacing:-.015em}
@@ -158,8 +150,6 @@ footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:
 .actions button{padding-inline:6px}
 header h1,#editor label,.stamp,button,#draftTitle,footer span{overflow-wrap:anywhere}
 footer{text-align:center}
-@media(max-width:440px){#history span{display:none}}
-@media(max-width:520px){html:not(:lang(zh)) #history span{display:none}}
 @media(max-width:275px){#languages{padding:8px} #languages select{font-size:12px}}
 @media(max-width:340px){html:lang(de) #summarize svg{display:none}}
 @media(max-width:310px){html:lang(de) .summary-actions{grid-template-columns:1fr}}

@@ -2,33 +2,33 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-## Install v0.6.10
+## Install v0.6.12
 
 Run in Terminal on your Mac. You need Git, Codex CLI with plugin support, Node.js 24+ and authenticated HTTPS access to this private GitHub repository. If you already have Session Note, skip to the update below.
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.10 &&
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-## Update to v0.6.10
+## Update to v0.6.12
 
 Save your notes and close the panel. Use `codex plugin marketplace list --json` to confirm that only Session Note uses `local-thread-notes`. These commands check the tag before switching the old source to GitHub. Your local notes stay in place. Skip this step if you want to keep using a development checkout.
 
 ```sh
-git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.10 >/dev/null &&
+git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.12 >/dev/null &&
 codex plugin marketplace remove local-thread-notes &&
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.10 &&
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-After either step, run `codex plugin list --marketplace local-thread-notes --json`. Check that `version` is `0.6.10` and both `installed` and `enabled` are `true`. Reopen the panel. If the download fails after the old source was removed, reconnect and rerun the install commands.
+After either step, run `codex plugin list --marketplace local-thread-notes --json`. Check that `version` is `0.6.12` and both `installed` and `enabled` are `true`. Reopen the panel. If the download fails after the old source was removed, reconnect and rerun the install commands.
 
 ## About Session Note
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.10 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.12 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -50,7 +50,7 @@ This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats 
 
 The checkbox to the left of the heading is saved separately for each chat. Checking it leaves the note text and version history unchanged. When a new chat has no readable history yet, the editor stays available while the panel retries in the background.
 
-The checkbox, heading, save indicator and three action buttons share the top row. Narrow panels show the save time on hover when space is limited. The saved chat name appears on the next line in square brackets, such as `[Workshop venue planning]`. An unnamed chat leaves the row hidden. The header and version history use local 24-hour time. Hover over the save time to see the date. Select **Refresh** after renaming it. The globe lets you set the interface and summary languages independently. Both start on Auto. English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese are built in.
+The first row shows the checkbox and the chat name in bold square brackets, such as `[Workshop venue planning]`. An unnamed chat shows **Session Note**. The second row shows the save status and time on the left, with refresh, history and language controls on the right. The header and version history use local 24-hour time. Hover over the save time to see the date. Select **Refresh** after renaming it. The globe lets you set the interface and summary languages independently. Both start on Auto. English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese are built in.
 
 **Summarize** sends a conversation excerpt to ChatGPT and uses your account limits. Check the draft. **Add to notes** fills a blank goal and appends to Working Notes. **Discard** leaves the note untouched. In a chat already using notes, the assistant can also read and record confirmed progress using the note tools. [See the data flow and deletion instructions](PRIVACY.md).
 

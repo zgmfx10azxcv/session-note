@@ -25,7 +25,7 @@ function renderLanguage(){
   if(next===locale)return;
   locale=next;
   document.documentElement.lang=locale;
-  document.title=el('heading').title=t('appName');
+  document.title=t('appName');
   document.querySelectorAll('[data-i]').forEach(node=>node.textContent=t(node.dataset.i));
   for(const [id,key] of Object.entries({refresh:'refresh',history:'historyLabel',settings:'settings',hideSettings:'close'})){
     el(id).title=t(key);el(id).setAttribute('aria-label',t(key));
@@ -129,6 +129,9 @@ function displayChatName(name){
   }
   node.title=label;
   node.hidden=!text;
+  el('fallbackName').hidden=!!text;
+  if(text)el('heading').setAttribute('aria-label',label);
+  else el('heading').removeAttribute('aria-label');
 }
 async function loadModels(manual=false){
   if(!connected||!current||ended||fetchingModels||generation||draft||past)return;

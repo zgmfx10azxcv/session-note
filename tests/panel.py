@@ -145,18 +145,11 @@ class Panel(unittest.TestCase):
         self.page.wait_for_function("k=>typeof gates[k]==='function'", arg=key)
         self.page.evaluate("k=>{gates[k]();delete gates[k]}", key)
 
-    def test_checkbox_spacing_and_scope(self):
+    def test_checkbox_scope(self):
         self.open()
-        box = self.f.get_by_role("checkbox", name="對話筆記")
+        box = self.f.get_by_role("checkbox")
+        expect(box).to_have_accessible_name(f"[{self.title}]")
         expect(box).not_to_be_checked()
-        for width in (320, 350, 375, 430, 520):
-            self.page.set_viewport_size(dict(width=width, height=650))
-            positions = [self.f.locator(s).bounding_box() for s in
-                         ("#checked", "h1", ".stamp i", "#status")]
-            for left, right, gap in zip(positions, positions[1:], (6, 12, 7)):
-                self.assertGreaterEqual(right["x"] - left["x"] - left["width"], gap)
-            self.assertTrue(self.loc("status").evaluate("n=>n.scrollWidth<=n.clientWidth"))
-            self.assertTrue(self.f.evaluate("document.documentElement.scrollWidth<=innerWidth"))
         box.check()
         expect(box).to_be_enabled()
         expect(self.loc("status")).to_have_text("尚無筆記")
@@ -171,28 +164,53 @@ class Panel(unittest.TestCase):
         expect(box).to_be_disabled()
         expect(box).not_to_be_checked()
 
-    def test_header_actions_stay_on_first_line(self):
+    def test_chat_heading_above_status_time_and_actions(self):
         self.title = "調整對話筆記與讀取提示"
         self.open(theme="dark")
+        expect(self.f.get_by_role("heading", level=1)).to_have_accessible_name(f"[{self.title}]")
+        expect(self.loc("fallbackName")).to_be_hidden()
+        expect(self.loc("chatName")).to_have_css("font-weight", "650")
         for saved in (False, True):
             if saved:
                 self.loc("goal").fill("Check alignment")
                 expect(self.loc("status")).to_have_text("已儲存")
-            for width in (240, 270, 300, 315, 320, 334, 335, 375, 450):
+                expect(self.loc("savedTime")).to_be_visible()
+            else:
+                expect(self.loc("savedTime")).to_be_hidden()
+            for width in (240, 270, 300, 315, 320, 334, 335, 375, 450, 520):
                 with self.subTest(width=width, saved=saved):
                     self.page.set_viewport_size(dict(width=width, height=650))
-                    boxes = [self.f.locator(s).bounding_box() for s in
-                             ("#checked", "h1", ".stamp i", "#status", "#refresh", "#history", "#settings")]
-                    centers = [b["y"] + b["height"] / 2 for b in boxes]
-                    self.assertLess(max(centers) - min(centers), 1)
-                    for left, right in zip(boxes, boxes[1:]):
-                        self.assertLessEqual(left["x"] + left["width"], right["x"])
-                    self.assertLessEqual(boxes[-1]["x"] + boxes[-1]["width"], width)
+                    first = [self.loc(k).bounding_box() for k in ("checked", "chatName")]
+                    row = [".stamp i", "#status"] + (["#savedTime"] if saved else [])
+                    second = [self.f.locator(s).bounding_box() for s in row + ["#refresh", "#history", "#settings"]]
+                    for boxes in (first, second):
+                        centers = [b["y"] + b["height"] / 2 for b in boxes]
+                        self.assertLess(max(centers) - min(centers), 1)
+                        for left, right in zip(boxes, boxes[1:]):
+                            self.assertLessEqual(left["x"] + left["width"], right["x"])
+                        self.assertLessEqual(boxes[-1]["x"] + boxes[-1]["width"], width)
+                    self.assertLessEqual(max(b["y"] + b["height"] for b in first), min(b["y"] for b in second))
+                    self.assertAlmostEqual(first[0]["x"] + first[0]["width"] / 2,
+                                           second[0]["x"] + second[0]["width"] / 2, delta=0.1)
+                    self.assertAlmostEqual(first[1]["x"], second[1]["x"], delta=1)
                     self.assertTrue(self.loc("status").evaluate("n=>n.scrollWidth<=n.clientWidth"))
-                    self.assertGreaterEqual(self.loc("chatName").bounding_box()["y"],
-                                            max(b["y"] + b["height"] for b in boxes))
-                    if saved and width >= 315:
-                        expect(self.loc("savedTime")).to_be_visible()
+                    self.assertTrue(self.f.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+
+    def test_compact_header_and_working_notes(self):
+        self.open()
+        self.loc("checked").check()
+        self.loc("goal").fill("調整樣式")
+        expect(self.loc("savedTime")).to_be_visible()
+        for width, height in ((315, 492), (375, 670), (520, 800)):
+            with self.subTest(width=width, height=height):
+                self.page.set_viewport_size(dict(width=width, height=height))
+                header, goal, notes = [self.f.locator(s).bounding_box() for s in
+                                       ("header", ".focus", ".writing label")]
+                self.assertAlmostEqual(goal["y"] - header["y"] - header["height"],
+                                       5 if height <= 550 else 6, delta=0.1)
+                self.assertAlmostEqual(notes["y"] - goal["y"] - goal["height"],
+                                       12 if height <= 550 else 14, delta=0.1)
+                self.assertAlmostEqual(self.loc("status").bounding_box()["x"], notes["x"], delta=0.1)
 
     def test_checkbox_write_finishes_before_teardown(self):
         self.open()
@@ -255,6 +273,7 @@ class Panel(unittest.TestCase):
         self.title = ""
         self.loc("refresh").click()
         expect(self.loc("chatName")).to_be_hidden()
+        expect(self.f.get_by_role("heading", level=1)).to_have_accessible_name("對話筆記")
         self.loc("summarize").click()
         expect(self.loc("applyDraft")).to_be_visible()
         self.assertEqual(self.note()["thought"], "")
@@ -411,7 +430,9 @@ class Panel(unittest.TestCase):
         self.loc("summaryLanguage").select_option("ja")
         expect(self.loc("uiLanguage")).to_be_enabled()
         self.loc("uiLanguage").select_option("zh-TW")
-        expect(self.f.locator("h1")).to_have_text("對話筆記")
+        expect(self.loc("fallbackName")).to_be_hidden()
+        expect(self.loc("chatName")).to_have_text(f"[{self.title.strip()}]")
+        self.assertEqual(self.f.evaluate("document.title"), "對話筆記")
         expect(self.loc("summaryLanguage")).to_have_value("ja")
         self.assertEqual(self.note()["revision"], 0)
 

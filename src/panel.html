@@ -19,13 +19,12 @@
  <header>
   <div class="heading">
    <label><input id="checked" type="checkbox" aria-labelledby="heading" disabled></label>
-   <h1 id="heading" data-i="appName">Session Note</h1>
+   <h1 id="heading"><span id="fallbackName" data-i="appName">Session Note</span><bdi id="chatName" dir="auto" hidden></bdi></h1>
   </div>
   <div class="stamp" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="status" data-i="loadingNotes">Loading notes…</span><time id="savedTime" hidden></time></div>
-  <bdi id="chatName" dir="auto" hidden></bdi>
   <div class="actions">
    <button id="refresh" title="Refresh" aria-label="Refresh"><svg><use href="#refreshIcon"/></svg></button>
-   <button id="history" aria-label="Version history" disabled title="View version history"><svg><use href="#historyIcon"/></svg><span data-i="versions">History</span></button>
+   <button id="history" aria-label="Version history" disabled title="View version history"><svg><use href="#historyIcon"/></svg></button>
    <button id="settings" aria-expanded="false" aria-controls="languages" disabled>
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4" ry="9.3"/><path d="M3 12h18"/></svg>
    </button>
