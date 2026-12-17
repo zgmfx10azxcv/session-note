@@ -1,0 +1,31 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "thread-notes",
+  "version": "0.6.5",
+  "description": "Keep per-chat notes on this Mac. Choose separate languages for the sidebar and ChatGPT summaries.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Session Note",
+        "shortDescription": "Notes and summaries per chat",
+        "longDescription": "Keep your Session Goal and Working Notes in the sidebar of each local chat on ChatGPT for Mac. Notes autosave on this Mac with version history. The interface follows ChatGPT and summaries follow your conversation by default. Set either language independently in Settings. Preview a summary before adding it. Summaries send an excerpt to ChatGPT and count toward account limits.",
+        "category": "Productivity",
+        "capabilities": [
+          "Interactive",
+          "Read",
+          "Write"
+        ],
+        "logo": "./assets/icon.svg",
+        "composerIcon": "./assets/icon.svg",
+        "brandColor": "#267368",
+        "defaultPrompt": [
+          "Add the decision we just made to my notes for this chat."
+        ],
+        "developerName": "William Lin"
+      }
+    }
+  },
+  "author": {
+    "name": "William Lin"
+  }
+}

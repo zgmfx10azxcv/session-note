@@ -1,0 +1,11 @@
+import m0 from './locales/en.json' with { type: 'json' };
+import m1 from './locales/zh-TW.json' with { type: 'json' };
+import m2 from './locales/zh-CN.json' with { type: 'json' };
+import m3 from './locales/ja.json' with { type: 'json' };
+import m4 from './locales/ko.json' with { type: 'json' };
+import m5 from './locales/es.json' with { type: 'json' };
+import m6 from './locales/fr.json' with { type: 'json' };
+import m7 from './locales/de.json' with { type: 'json' };
+import m8 from './locales/pt-BR.json' with { type: 'json' };
+import m9 from './locales/it.json' with { type: 'json' };
+export const messages={'en':m0, 'zh-TW':m1, 'zh-CN':m2, 'ja':m3, 'ko':m4, 'es':m5, 'fr':m6, 'de':m7, 'pt-BR':m8, 'it':m9};

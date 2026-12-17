@@ -1,0 +1,35 @@
+# Session Note 0.6.5
+
+## Sidebar
+
+The sole entry point is the thread panel. The server exposes no global view or cross-chat search. The plugin display name is Session Note. Each UI catalogue provides appName for the new tab tool title, heading and document title. Discovery reads only the saved interface preference using a read-only connection. It can run without an existing database. Auto uses host locale metadata when available and otherwise checks the app and system AppleLanguages settings before falling back to the runtime locale. The panel passes a supported language code during refresh and when saving its UI language. The server announces title changes via notifications/tools/list_changed. Changing only the summary language leaves the label unchanged.
+
+Session Note is a multilingual, on-demand panel for local Codex conversations in ChatGPT for Mac. Opening the panel, editing notes, and switching chats never add a message to the chat or place text in the composer.
+
+The panel heading aligns with the leading edge of the field icons. Both the summary button and model selector are 42 CSS pixels tall. The editor shows **Session Goal** followed by **Working Notes**. A horizontal divider separates the editor from the action row. **Summarize** takes the wider left side. The native model selector on the right displays the full catalog name on a single line. Narrow windows reduce padding, icon widths, and type size before shortening any text. The selector retains the full model name in its menu and tooltip.
+
+## Languages
+
+The globe opens two independent selectors, both defaulting to auto. The client resolves the UI locale at startup and on host context changes. Ten complete dictionaries are bundled at build time. No external translation service is involved. Dates and times use the resolved locale. On very narrow German layouts the model picker moves below the summary button.
+
+The panel-only set_note_language tool validates its chat binding and one allowed language code per call. The language_preferences table is created only when a user changes a setting. It holds two preferences shared by all local chats, separate from revisions. The panel reloads them on open and refresh. The assistant receives only summaryLanguage along with the current note. Preview requests carry the selected summary language and resolve to fixed instructions on the server. Auto uses the primary language of the user’s own messages, prioritizing recent messages when mixed.
+
+## Local notes
+
+The stdio MCP server binds a note to the current chat ID supplied by the host. Tool arguments cannot select another chat. The SQLite store lives outside the versioned plugin directory. It retains up to 80 revisions and uses a revision token to detect stale writes.
+
+- The thread entry point `open_thread_notes` loads the current note. The panel reads current and older versions with `load_note_panel` and edits fields with `save_note_panel`.
+- The assistant reads with `read_thread_note` and updates only the intended fields with `update_thread_note`. Neither tool exposes retired fields.
+- User text stays in its original language. Opening the editor never triggers a translation or a summary.
+
+## Summaries
+
+The private panel tool `list_summary_models` reads the chat’s saved name and model with `thread/read` using `includeTurns: false`, checks the account type with `account/read`, and pages through visible OpenAI text models with `model/list`. The chat name is returned only in panel metadata after the host thread ID has been checked. It stays out of the note, history, summary prompt and tab label. Empty names do not fall back to transcript previews. Model names come from the account catalog. A new panel defaults to the current chat model if available.
+
+The private tool `preview_thread_summary` requires the host chat ID, a matching panel binding, and the model selection. An empty selection string follows the current chat. A missing model field, an unknown model, and hidden models are rejected. The server checks availability again before generation.
+
+The server reads recent turns and the opening of longer chats with `thread/turns/list`, then uses `thread/items/list` for user replies omitted from display summaries. It includes user text, answers to questions, and final assistant replies. It filters out tool calls, tool results, attachments, and progress updates. Long inputs are marked as partial.
+
+The server starts an ephemeral, read-only session using the signed-in account. It disables environment access, plugins, and MCP tools. It checks the new session ID, model, sandbox, and MCP status before sending a turn to the temporary session. The original thread receives no turn. If the requested model fails, the plugin reports the failure without silently choosing a replacement.
+
+A structured response supplies a goal and progress summary in the selected language. The preview stays outside the editor until the user accepts it. Adding a summary preserves the existing goal and appends to existing progress. Canceling requests an interruption and discards late results. A request already sent may count toward usage limits.

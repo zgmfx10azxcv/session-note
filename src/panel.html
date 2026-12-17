@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Session Note</title>
+<style>/* THEME */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v5l3 2"/></symbol>
+ <symbol id="mark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4-7 4z"/></symbol>
+ <symbol id="pen" viewBox="0 0 24 24"><path d="M13 6l5 5M3 21l5.8-1.8L21 7a2.5 2.5 0 0 0 0-3l-1-1a2.5 2.5 0 0 0-3 0L4.8 15.2 3 21z"/></symbol>
+ <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="refreshIcon" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-1 7m1-13v6h-6"/></symbol>
+</svg>
+<main>
+ <header>
+  <h1 data-i="appName">Session Note</h1>
+  <bdi id="chatName" dir="auto" hidden></bdi>
+  <div class="actions">
+   <button id="refresh" title="Refresh" aria-label="Refresh"><svg><use href="#refreshIcon"/></svg></button>
+   <button id="history" aria-label="Version history" disabled title="View version history"><svg><use href="#historyIcon"/></svg><span data-i="versions">History</span></button>
+   <button id="settings" aria-expanded="false" aria-controls="languages" disabled>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><ellipse cx="12" cy="12" rx="4" ry="9.3"/><path d="M3 12h18"/></svg>
+   </button>
+  </div>
+ </header>
+ <section id="languages" hidden>
+  <div class="row"><b data-i="settings"></b><button id="hideSettings"><svg aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+  <label for="uiLanguage" data-i="ui"></label>
+  <select id="uiLanguage"></select>
+  <label for="summaryLanguage" data-i="summary"></label>
+  <select id="summaryLanguage"></select>
+  <p role="alert" id="prefError" hidden data-i="prefError"></p>
+ </section>
+ <div class="stamp" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="status" data-i="loadingNotes">Loading notes…</span></div>
+ <section id="problem" role="alert" hidden>
+  <p id="reason"></p>
+  <div id="diff" hidden></div>
+  <div class="row">
+   <button id="retry" data-i="retry" class="solid">Retry</button>
+   <button id="accept" data-i="accept">Use saved version</button>
+   <button id="keep" data-i="keep" class="solid">Keep my changes</button>
+  </div>
+ </section>
+ <section id="past" hidden>
+  <div class="row"><b data-i="historyLabel">Version history</b><button id="back" data-i="back">Back to notes</button></div>
+  <p id="when"></p>
+  <div id="olderText"></div>
+  <div class="row">
+   <button id="older" data-i="older">Older</button><button id="newer" data-i="newer">Newer</button><button id="restore" data-i="restore" class="solid">Restore</button>
+  </div>
+ </section>
+ <fieldset id="editor" disabled>
+  <section class="focus">
+   <label for="goal"><svg aria-hidden="true"><use href="#mark"/></svg><span data-i="goal">Session Goal</span></label>
+   <textarea id="goal" rows="1" maxlength="4000" placeholder="What do you want to achieve in this session?"></textarea>
+  </section>
+  <section class="writing">
+   <label for="thought"><svg aria-hidden="true"><use href="#pen"/></svg><span data-i="thought">Working Notes</span></label>
+   <textarea id="thought" rows="4" maxlength="16000" placeholder="Record progress, decisions, or next steps."></textarea>
+  </section>
+ </fieldset>
+ <hr id="summaryDivider">
+ <div class="summary-actions">
+  <button id="summarize" disabled aria-controls="suggestion" aria-expanded="false" title="Summarize this chat using your ChatGPT account. Usage limits apply.">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c.6 6.2 2.2 7.9 8 9-5.8 1-7.4 2.6-8 9-.8-6.4-2.4-8-8-9 5.6-1.1 7.2-2.8 8-9ZM19 2v6m-3-3h6"/></svg>
+   <span data-i="summarize">Summarize</span>
+  </button>
+  <div class="picker">
+   <select id="model" aria-label="Summary model" title="Choose a model for this summary only" disabled>
+    <option>Loading…</option>
+   </select>
+   <svg aria-hidden="true"><use href="#chevron"/></svg>
+  </div>
+ </div>
+ <div id="modelWarning" hidden>
+  <span id="modelMessage" role="status"></span>
+  <button id="reloadModels" data-i="reload">Reload models</button>
+ </div>
+ <section id="suggestion" hidden aria-label="Summary preview">
+  <div class="row">
+   <b id="draftTitle" role="status" aria-live="polite"></b>
+   <button id="dismiss">Cancel</button>
+  </div>
+  <div id="draftBody" hidden>
+   <div id="draftGoalGroup"><h2><span data-i="goal">Session Goal</span></h2><p id="draftGoal"></p></div>
+   <h2><span data-i="thought">Working Notes</span></h2><p id="draftText"></p>
+  </div>
+  <p id="draftCaption"></p>
+  <button class="solid" id="applyDraft" data-i="apply" hidden>Add to notes</button>
+ </section>
+ <footer><span data-i="autosave">Autosaved on this Mac</span><span aria-hidden="true">·</span><span data-i="chatOnly">This chat only</span></footer>
+</main>
+<script>/* APP */</script>
+</body></html>

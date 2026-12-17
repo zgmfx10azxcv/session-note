@@ -1,0 +1,76 @@
+# 對話筆記 Session Note
+
+在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
+
+[English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
+
+**v0.6.5 · macOS 測試版**。這是社群開源外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+
+<img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
+
+圖片取自測試面板，使用虛構的工作坊範例。
+
+## 系統需求
+
+- macOS 與 [ChatGPT 桌面版](https://chatgpt.com/download/)，能使用本機 Codex 對話和右側外掛分頁。公司工作區可能限制本機外掛。
+- [Node.js 24 以上](https://nodejs.org/en/download)，須支援 SQLite，並讓桌面程式能執行 `node`。
+- 支援 `codex plugin` 指令的 [Codex CLI](https://learn.chatgpt.com/docs/cli/reference)。直接從 GitHub 安裝還需要 Git。
+
+目前支援 Mac 本機對話。Windows、網頁版、手機及純雲端對話尚未支援。已附編譯好的外掛，使用者不用跑 npm 或設定 API 金鑰。AI 整理需要網路、已登入的 ChatGPT 帳號及可用模型。
+
+## 安裝方式二選一
+
+本機外掛以你的 macOS 帳號權限執行。請先確認來源再安裝。為了相容舊版，指令沿用 `thread-notes` 與 `local-thread-notes`。
+
+### 下載安裝包
+
+1. 從同一個 v0.6.5 Release 下載 `session-note-0.6.5-macos.zip` 與 `SHA256SUMS`。在下載目錄開啟終端機，執行以下指令，確認結果為 OK。
+
+   ```sh
+   grep '  session-note-0.6.5-macos.zip$' SHA256SUMS | shasum -a 256 -c -
+   ```
+
+2. 解壓縮，把整個資料夾移到固定位置，例如 `~/Applications/session-note`。保留隱藏的 `.agents` 目錄，從本說明檔所在的資料夾開啟終端機。
+3. 先檢查環境，確認通過後執行安裝。
+
+   ```sh
+   bash scripts/install.sh --check
+   bash scripts/install.sh
+   ```
+
+安裝程式會將資料夾登記為本機外掛來源並啟用外掛。安裝後請保留原目錄。全程不需要管理員權限。
+
+### 從 GitHub 指定版本安裝
+
+等 GitHub 上有 `v0.6.5` 標籤後，就能使用以下指令。
+
+```sh
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.5
+codex plugin add thread-notes@local-thread-notes
+codex plugin list --marketplace local-thread-notes --json
+```
+
+## 第一次使用
+
+1. 打開一段已儲存的本機 Codex 對話，從右側「＋」選「對話筆記」。外掛管理清單會顯示英文名稱 Session Note。
+2. 填入「對話目標」及「工作紀錄」，等到顯示「已儲存」或按 ⌘S。
+3. 切換到其他對話，再回到原對話確認筆記。「歷史」最多保留 80 個版本，還原會新增一版。
+
+標題旁會載入對話名稱。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
+
+按「AI 整理」會把目前對話的節錄送給 ChatGPT，使用你的帳號額度。確認預覽後按「加入筆記」，摘要會附加到工作紀錄，空白的目標也會一併填入。選「捨棄」會保留原筆記。已使用筆記的對話中，助理也能透過工具讀取或記錄已確認的進度。[查看資料流向及刪除方式](PRIVACY.md)。
+
+## 更新、移除及常見問題
+
+- **更新本機版**　儲存後結束 ChatGPT。將新版本完整解壓到相同位置，包含隱藏檔，再執行 `bash scripts/install.sh`。
+- **找不到外掛**　確認是本機對話、工作區允許外掛，並用上面的查詢指令檢查版本和啟用狀態。必要時重新啟動 ChatGPT。
+- **無法啟動或載入模型**　檢查 `node -v`、登入狀態與 ChatGPT 安裝位置。外掛優先使用 `/Applications/ChatGPT.app` 裡的引擎，備用路徑為 `/opt/homebrew/bin/codex`。模型清單無法載入時仍可手動編輯。
+- **切換來源或 Git 標籤**　先用 `codex plugin marketplace list --json` 檢查來源。確認舊來源只供此外掛使用後，執行下方兩行，再依新來源安裝。安裝程式不會直接覆蓋另一個已註冊的來源。
+- **解除安裝**　儲存並關閉筆記後執行第一行。第二行會取消註冊來源，若還有其他外掛使用該來源，請略過。解除安裝後，筆記仍保留在本機。
+
+```sh
+codex plugin remove thread-notes@local-thread-notes
+codex plugin marketplace remove local-thread-notes
+```
+
+原創程式碼及文件採 [MIT 授權](LICENSE)。相依套件適用各自的[第三方授權](plugins/thread-notes/THIRD-PARTY.txt)。本專案由社群獨立開發，與 OpenAI 無隸屬關係。開發者請使用完整原始碼包，參閱[開發說明](CONTRIBUTING.md)及[架構文件](SPEC.md)。

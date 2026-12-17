@@ -1,0 +1,10 @@
+{
+  "name": "local-thread-notes",
+  "interface": { "displayName": "Local Chat Tools" },
+  "plugins": [{
+    "name": "thread-notes",
+    "source": { "source": "local", "path": "./plugins/thread-notes" },
+    "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+    "category": "Productivity"
+  }]
+}
