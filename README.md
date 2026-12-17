@@ -4,7 +4,7 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-**v0.6.7 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.8 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -24,10 +24,10 @@ This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats 
 
 ### From the release ZIP
 
-1. Download `session-note-0.6.7-macos.zip` and `SHA256SUMS` from the same v0.6.7 release. In their folder, verify the download with the command below. Continue only if the result is OK.
+1. Download `session-note-0.6.8-macos.zip` and `SHA256SUMS` from the same v0.6.8 release. In their folder, verify the download with the command below. Continue only if the result is OK.
 
    ```sh
-   grep '  session-note-0.6.7-macos.zip$' SHA256SUMS | shasum -a 256 -c -
+   grep '  session-note-0.6.8-macos.zip$' SHA256SUMS | shasum -a 256 -c -
    ```
 
 2. Unzip it. Move the **entire** extracted folder somewhere permanent, such as `~/Applications/session-note`. Keep its hidden `.agents` folder. Open Terminal in the folder containing this README.
@@ -40,16 +40,16 @@ This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats 
 
 The check inspects prerequisites and marketplace registration. Installation registers the folder and enables this plugin. It does not install dependencies or need administrator privileges.
 
-Look for **Environment OK** before installing and **Session Note 0.6.7 installed and enabled** afterward. This example shortens the output and uses a sample path.
+Look for **Environment OK** before installing and **Session Note 0.6.8 installed and enabled** afterward. This example shortens the output and uses a sample path.
 
 <img src="docs/images/install.png" width="700" alt="Terminal showing the successful check and installation messages">
 
 ### From GitHub
 
-Once the v0.6.7 tag is available, install that exact version using the [Git marketplace commands](https://developers.openai.com/plugins/build/plugins).
+Once the v0.6.8 tag is available, install that exact version using the [Git marketplace commands](https://developers.openai.com/plugins/build/plugins).
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.7
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.8
 codex plugin add thread-notes@local-thread-notes
 codex plugin list --marketplace local-thread-notes --json
 ```

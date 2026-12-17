@@ -1,4 +1,4 @@
-# Session Note 0.6.7
+# Session Note 0.6.8
 
 ## Sidebar
 
@@ -7,6 +7,8 @@ The sole entry point is the thread panel. The server exposes no global view or c
 Session Note is a multilingual, on-demand panel for local Codex conversations in ChatGPT for Mac. Opening the panel, editing notes, and switching chats never add a message to the chat or place text in the composer.
 
 The panel heading aligns with the leading edge of the field icons. Both the summary button and model selector are 42 CSS pixels tall. The editor shows **Session Goal** followed by **Working Notes**. A horizontal divider separates the editor from the action row. **Summarize** takes the wider left side. The native model selector on the right displays the full catalog name on a single line. Narrow windows reduce padding, icon widths, and type size before shortening any text. The selector retains the full model name in its menu and tooltip.
+
+The status dot uses opaque `#0081FB` in both themes. During writes it uses the muted blue-gray hint color. Errors retain the warm warning color. The light theme mixes 73% of the base blue with black for controls, the dark theme mixes 38% with white. Goal fills use 8.5% and 23% blue respectively against the panel background.
 
 ## Languages
 

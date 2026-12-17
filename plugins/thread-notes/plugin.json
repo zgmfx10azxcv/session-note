@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "thread-notes",
-  "version": "0.6.7",
+  "version": "0.6.8",
   "description": "Keep per-chat notes on this Mac. Choose separate languages for the sidebar and ChatGPT summaries.",
   "extensions": {
     "com.openai": {
@@ -17,7 +17,7 @@
         ],
         "logo": "./assets/icon.svg",
         "composerIcon": "./assets/icon.svg",
-        "brandColor": "#267368",
+        "brandColor": "#0081FB",
         "defaultPrompt": [
           "Add the decision we just made to my notes for this chat."
         ],

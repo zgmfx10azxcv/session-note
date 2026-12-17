@@ -4,7 +4,7 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
-**v0.6.7 · macOS 測試版**。這是社群開源外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.8 · macOS 測試版**。這是社群開源外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -24,10 +24,10 @@
 
 ### 下載安裝包
 
-1. 從同一個 v0.6.7 Release 下載 `session-note-0.6.7-macos.zip` 與 `SHA256SUMS`。在下載目錄開啟終端機，執行以下指令，確認結果為 OK。
+1. 從同一個 v0.6.8 Release 下載 `session-note-0.6.8-macos.zip` 與 `SHA256SUMS`。在下載目錄開啟終端機，執行以下指令，確認結果為 OK。
 
    ```sh
-   grep '  session-note-0.6.7-macos.zip$' SHA256SUMS | shasum -a 256 -c -
+   grep '  session-note-0.6.8-macos.zip$' SHA256SUMS | shasum -a 256 -c -
    ```
 
 2. 解壓縮，把整個資料夾移到固定位置，例如 `~/Applications/session-note`。保留隱藏的 `.agents` 目錄，從本說明檔所在的資料夾開啟終端機。
@@ -40,16 +40,16 @@
 
 安裝程式會將資料夾登記為本機外掛來源並啟用外掛。安裝後請保留原目錄。全程不需要管理員權限。
 
-看到 **Environment OK** 再安裝。顯示 **Session Note 0.6.7 installed and enabled** 代表已安裝並啟用。下圖省略部分輸出，安裝位置以範例路徑表示。
+看到 **Environment OK** 再安裝。顯示 **Session Note 0.6.8 installed and enabled** 代表已安裝並啟用。下圖省略部分輸出，安裝位置以範例路徑表示。
 
 <img src="docs/images/install.png" width="700" alt="終端機顯示環境檢查通過及安裝成功的訊息">
 
 ### 從 GitHub 指定版本安裝
 
-等 GitHub 上有 `v0.6.7` 標籤後，就能使用以下指令。
+等 GitHub 上有 `v0.6.8` 標籤後，就能使用以下指令。
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.7
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.8
 codex plugin add thread-notes@local-thread-notes
 codex plugin list --marketplace local-thread-notes --json
 ```

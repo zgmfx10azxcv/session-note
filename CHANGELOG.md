@@ -1,5 +1,9 @@
 # Changes
 
+## 0.6.8 · macOS beta
+
+- Use an opaque #0081FB saved indicator and a matching blue palette for the sidebar and launcher. Maintain separate light and dark shades and keep warnings warm.
+
 ## 0.6.7 · macOS beta
 
 - Preserve unrelated edits when resolving conflicts and wait for queued saves on normal panel teardown.

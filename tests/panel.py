@@ -268,6 +268,36 @@ class Panel(unittest.TestCase):
         expect(self.loc("past")).to_be_hidden()
         expect(self.loc("goal")).to_be_disabled()
 
+    def test_blue_palette_in_both_themes(self):
+        self.open()
+        self.loc("goal").fill("Check colors")
+        expect(self.loc("status")).to_have_text("已儲存")
+        dot = self.f.locator(".stamp i")
+        for theme in ("light", "dark"):
+            self.page.evaluate("""theme=>document.querySelector("iframe").contentWindow.postMessage(
+                {jsonrpc:"2.0",method:"ui/notifications/host-context-changed",params:{theme}},"*")""", theme)
+            expect(self.f.locator("html")).to_have_attribute("data-theme", theme)
+            expect(dot).to_have_css("background-color", "rgb(0, 129, 251)")
+            expect(dot).to_have_css("opacity", "1")
+            colors = self.f.evaluate("""()=>{
+              const ctx=document.createElement("canvas").getContext("2d");
+              function rgb(selector,prop){
+                ctx.fillStyle=getComputedStyle(document.querySelector(selector))[prop];
+                ctx.fillRect(0,0,1,1);
+                return Array.from(ctx.getImageData(0,0,1,1).data);
+              }
+              return [rgb("#summarize","backgroundColor"),rgb(".focus","backgroundColor"),
+                      rgb(".focus label","color"),rgb(".writing svg","color"),rgb("#summarize","color")];
+            }""")
+            button, wash, label, icon, text = colors
+            for red, green, blue, alpha in (button, wash, label, icon):
+                self.assertEqual(alpha, 255)
+                self.assertLess(red, green)
+                self.assertLess(green, blue)
+            self.assertEqual(label, icon)
+            self.assertEqual(button, label)
+            self.assertEqual(text[0] > button[0], theme == "light")
+
     def test_narrow_title_and_languages(self):
         self.title = "Workshop " * 40
         self.page.set_viewport_size(dict(width=270, height=650))
