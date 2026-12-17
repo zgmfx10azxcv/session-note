@@ -4,7 +4,7 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
-**v0.6.5 · macOS 測試版**。這是社群開源外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.6 · macOS 測試版**。這是社群開源外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -24,10 +24,10 @@
 
 ### 下載安裝包
 
-1. 從同一個 v0.6.5 Release 下載 `session-note-0.6.5-macos.zip` 與 `SHA256SUMS`。在下載目錄開啟終端機，執行以下指令，確認結果為 OK。
+1. 從同一個 v0.6.6 Release 下載 `session-note-0.6.6-macos.zip` 與 `SHA256SUMS`。在下載目錄開啟終端機，執行以下指令，確認結果為 OK。
 
    ```sh
-   grep '  session-note-0.6.5-macos.zip$' SHA256SUMS | shasum -a 256 -c -
+   grep '  session-note-0.6.6-macos.zip$' SHA256SUMS | shasum -a 256 -c -
    ```
 
 2. 解壓縮，把整個資料夾移到固定位置，例如 `~/Applications/session-note`。保留隱藏的 `.agents` 目錄，從本說明檔所在的資料夾開啟終端機。
@@ -42,10 +42,10 @@
 
 ### 從 GitHub 指定版本安裝
 
-等 GitHub 上有 `v0.6.5` 標籤後，就能使用以下指令。
+等 GitHub 上有 `v0.6.6` 標籤後，就能使用以下指令。
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.5
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.6
 codex plugin add thread-notes@local-thread-notes
 codex plugin list --marketplace local-thread-notes --json
 ```
@@ -56,7 +56,7 @@ codex plugin list --marketplace local-thread-notes --json
 2. 填入「對話目標」及「工作紀錄」，等到顯示「已儲存」或按 ⌘S。
 3. 切換到其他對話，再回到原對話確認筆記。「歷史」最多保留 80 個版本，還原會新增一版。
 
-標題旁會載入對話名稱。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
+儲存狀態和時間顯示在「對話筆記」旁，對話名稱固定在下一行。標題列和歷史版本都使用本機 24 小時制。將游標停在儲存時間上即可查看日期。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
 
 按「AI 整理」會把目前對話的節錄送給 ChatGPT，使用你的帳號額度。確認預覽後按「加入筆記」，摘要會附加到工作紀錄，空白的目標也會一併填入。選「捨棄」會保留原筆記。已使用筆記的對話中，助理也能透過工具讀取或記錄已確認的進度。[查看資料流向及刪除方式](PRIVACY.md)。
 

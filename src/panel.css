@@ -8,30 +8,44 @@ h1{font-size:19px;letter-spacing:-.02em;font-weight:650}
 svg{display:inline-block;width:17px;height:17px;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
 .row,label,.actions,button,.stamp,footer{display:flex;align-items:center}
 .row{justify-content:space-between;gap:6px;flex-wrap:wrap}
-header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding-inline-start:var(--inset)}
-header h1{grid-column:1}
-#chatName{grid-column:2;color:var(--quiet);font-size:15px;line-height:1.45;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding-inline-start:var(--inset);margin-bottom:15px}
+header h1{grid-area:1/1}
+.stamp{grid-area:1/2;gap:5px;font-size:12px;color:var(--quiet);min-width:0;line-height:1.4;white-space:nowrap}
+.stamp i{width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.85;flex:none}
+#status{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#savedTime{flex:none;font-variant-numeric:tabular-nums}
+#savedTime::before{content:'·';margin-right:5px}
+#chatName{grid-column:1/-1;grid-row:2;color:var(--quiet);font-size:15px;line-height:1.45;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .actions{grid-column:3;grid-row:1;gap:2px;justify-self:end}
 @media(max-width:490px){
-  header{grid-template-columns:minmax(0,1fr) auto;gap:1px 6px}
-  .actions{grid-column:2}
-  #chatName{grid-column:1/-1;grid-row:2;font-size:14px}
+  header{column-gap:7px}
+  #chatName{font-size:14px}
 }
-@media(max-width:325px){
+@media(max-width:399px){
   :root{--inset:7px;--rail:28px}
   header h1{font-size:16px}
+  header{column-gap:6px}
+  .stamp{gap:4px}
+  #savedTime::before{margin-right:4px}
 }
-@media(max-width:265px){
-  header{grid-template-columns:minmax(0,1fr)}
-  .actions{grid-column:1;grid-row:3;justify-self:start;margin-left:-5px}
+@media(max-width:374px){
+  html:not(:lang(zh)) header{grid-template-columns:max-content minmax(0,1fr)}
+  html:not(:lang(zh)) .actions{grid-column:1/-1;grid-row:3}
+}
+@media(max-width:300px){
+  header{grid-template-columns:max-content minmax(0,1fr)}
+  .actions{grid-column:1/-1;grid-row:3}
+  .stamp{font-size:11px}
+}
+@media(max-width:255px){
+  header h1{font-size:14px}
+  .stamp{gap:3px}
 }
 button{cursor:pointer;user-select:none;font:inherit;font-size:13px;font-weight:500;border:0;min-height:31px;padding:5px 9px;gap:5px;color:var(--quiet);background:transparent;border-radius:8px;justify-content:center}
 button:disabled{opacity:.46;cursor:default}
 button:enabled:hover{background:var(--hover);color:var(--ink)}
 button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 button.solid,.solid:enabled:hover{background:var(--green);color:var(--paper)}
-.stamp{position:relative;padding-inline-start:var(--rail);font-size:12px;color:var(--quiet);margin:2px 0 15px;min-height:19px;line-height:1.4}
-.stamp i{position:absolute;left:calc(var(--inset) + 5.5px);width:6px;height:6px;border-radius:50%;background:var(--green);opacity:.85;flex:none}
 body[data-state="busy"] .stamp i{background:var(--hint)}
 body[data-state="error"] .stamp i{background:var(--warn)}
 section{padding:18px 1px 13px}
@@ -61,7 +75,7 @@ footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:
 #olderText b,#diff b{font-size:12px;color:var(--green)}
 #editor:disabled{opacity:.66}
 @media(max-width:295px){main{padding:12px}h1{font-size:17px}button{padding:5px}.focus{padding:12px}.actions{gap:0}}
-@media(max-height:550px){main{padding-top:10px}.stamp{margin-bottom:12px}#thought{min-height:4em}.writing{padding-top:12px}footer{margin-top:5px}}
+@media(max-height:550px){main{padding-top:10px}header{margin-bottom:12px}#thought{min-height:4em}.writing{padding-top:12px}footer{margin-top:5px}}
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 /* The browser draws each model name exactly as the account catalog provides it. */
@@ -122,7 +136,7 @@ footer{justify-content:center;flex-wrap:wrap;gap:7px;font-size:12px;line-height:
 .actions button{padding-inline:6px}
 header h1,#editor label,.stamp,button,#draftTitle,footer span{overflow-wrap:anywhere}
 footer{text-align:center}
-@media(max-width:360px){#history span{display:none}}
+@media(max-width:440px){#history span{display:none}}
 @media(max-width:275px){.actions button{padding-inline:4px} #languages{padding:8px} #languages select{font-size:12px}}
 @media(max-width:340px){html:lang(de) #summarize svg{display:none}}
 @media(max-width:310px){html:lang(de) .summary-actions{grid-template-columns:1fr}}

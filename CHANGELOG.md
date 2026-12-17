@@ -1,5 +1,10 @@
 # Changes
 
+## 0.6.6 · macOS beta
+
+- Moved the save indicator and time next to the panel heading. The chat name now stays on the second line at every width.
+- Switched the header and version history to local 24-hour time. Hover over the save time to see the date.
+
 ## 0.6.5 · macOS beta
 
 - Aligned the sidebar heading and field icons. Matched the heights of the summary button and model menu.

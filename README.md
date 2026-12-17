@@ -4,7 +4,7 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-**v0.6.5 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.6 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -24,10 +24,10 @@ This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats 
 
 ### From the release ZIP
 
-1. Download `session-note-0.6.5-macos.zip` and `SHA256SUMS` from the same v0.6.5 release. In their folder, verify the download with the command below. Continue only if the result is OK.
+1. Download `session-note-0.6.6-macos.zip` and `SHA256SUMS` from the same v0.6.6 release. In their folder, verify the download with the command below. Continue only if the result is OK.
 
    ```sh
-   grep '  session-note-0.6.5-macos.zip$' SHA256SUMS | shasum -a 256 -c -
+   grep '  session-note-0.6.6-macos.zip$' SHA256SUMS | shasum -a 256 -c -
    ```
 
 2. Unzip it. Move the **entire** extracted folder somewhere permanent, such as `~/Applications/session-note`. Keep its hidden `.agents` folder. Open Terminal in the folder containing this README.
@@ -42,10 +42,10 @@ The check inspects prerequisites and marketplace registration. Installation regi
 
 ### From GitHub
 
-Once the v0.6.5 tag is available, install that exact version using the [Git marketplace commands](https://developers.openai.com/plugins/build/plugins).
+Once the v0.6.6 tag is available, install that exact version using the [Git marketplace commands](https://developers.openai.com/plugins/build/plugins).
 
 ```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.5
+codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.6
 codex plugin add thread-notes@local-thread-notes
 codex plugin list --marketplace local-thread-notes --json
 ```
@@ -56,7 +56,7 @@ codex plugin list --marketplace local-thread-notes --json
 2. Type a **Session Goal** and **Working Notes**. Press ⌘S or wait for **Saved**.
 3. Open another chat to see its own note. Return to the first chat to check your work. **History** keeps up to 80 revisions. Restoring adds a new revision.
 
-The header reads the saved chat name. Select **Refresh** after renaming it. The globe lets you set the interface and summary languages independently. Both start on Auto. English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese are built in.
+The save indicator and time appear next to the panel heading. The chat name stays on the next line. The header and version history use local 24-hour time. Hover over the save time to see the date. Select **Refresh** after renaming it. The globe lets you set the interface and summary languages independently. Both start on Auto. English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese are built in.
 
 **Summarize** sends a conversation excerpt to ChatGPT and uses your account limits. Check the draft. **Add to notes** fills a blank goal and appends to Working Notes. **Discard** leaves the note untouched. In a chat already using notes, the assistant can also read and record confirmed progress using the note tools. [See the data flow and deletion instructions](PRIVACY.md).
 

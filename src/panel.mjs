@@ -230,15 +230,30 @@ el('applyDraft').onclick=async()=>{
 
 function stamp(message,state='ok'){
   document.body.dataset.state=state;
-  if(message==='byline'){delete el('status').dataset.i;el('status').textContent=byline(current)}
-  else setLabel('status',message);
+  const clock=el('savedTime'),line=clock.parentElement;
+  clock.hidden=message!=='byline';
+  if(!clock.hidden){
+    const date=new Date(current.updated);
+    setLabel('status',current.author==='ai'?'ai':'saved');
+    clock.dateTime=date.toISOString();
+    clock.textContent=localTime(date);
+    line.title=el('status').textContent+' · '+date.toLocaleDateString(locale)+' · '+clock.textContent;
+  }else{
+    setLabel('status',message);
+    clock.textContent='';
+    clock.removeAttribute('datetime');
+    line.removeAttribute('title');
+  }
   el('history').disabled=!current||current.revision<2||!!(past||conflict||saving||loading||failed||changed().length);
   el('refresh').disabled=!!(past||conflict||saving||loading||!connected);
   draftButtons();
 }
+function localTime(date){
+  return date.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+}
 function byline(note){
   const date=new Date(note.updated);
-  const time=date.toLocaleTimeString(locale,{hour:'2-digit',minute:'2-digit'});
+  const time=localTime(date);
   const day=date.toDateString()===new Date().toDateString()?'':date.toLocaleDateString(locale,{month:'short',day:'numeric'})+' · ';
   return t(note.author==='ai'?'ai':'saved')+' · '+day+time;
 }

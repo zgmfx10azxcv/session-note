@@ -1,4 +1,4 @@
-# Session Note 0.6.5
+# Session Note 0.6.6
 
 ## Sidebar
 
@@ -10,7 +10,7 @@ The panel heading aligns with the leading edge of the field icons. Both the summ
 
 ## Languages
 
-The globe opens two independent selectors, both defaulting to auto. The client resolves the UI locale at startup and on host context changes. Ten complete dictionaries are bundled at build time. No external translation service is involved. Dates and times use the resolved locale. On very narrow German layouts the model picker moves below the summary button.
+The globe opens two independent selectors, both defaulting to auto. The client resolves the UI locale at startup and on host context changes. Ten complete dictionaries are bundled at build time. No external translation service is involved. Dates use the resolved locale. The header and history use local 24-hour time (00:00–23:59). The status follows the heading, with the saved chat name on a separate second row. On very narrow German layouts the model picker moves below the summary button.
 
 The panel-only set_note_language tool validates its chat binding and one allowed language code per call. The language_preferences table is created only when a user changes a setting. It holds two preferences shared by all local chats, separate from revisions. The panel reloads them on open and refresh. The assistant receives only summaryLanguage along with the current note. Preview requests carry the selected summary language and resolve to fixed instructions on the server. Auto uses the primary language of the user’s own messages, prioritizing recent messages when mixed.
 

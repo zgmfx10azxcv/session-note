@@ -18,6 +18,7 @@
 <main>
  <header>
   <h1 data-i="appName">Session Note</h1>
+  <div class="stamp" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="status" data-i="loadingNotes">Loading notes…</span><time id="savedTime" hidden></time></div>
   <bdi id="chatName" dir="auto" hidden></bdi>
   <div class="actions">
    <button id="refresh" title="Refresh" aria-label="Refresh"><svg><use href="#refreshIcon"/></svg></button>
@@ -35,7 +36,6 @@
   <select id="summaryLanguage"></select>
   <p role="alert" id="prefError" hidden data-i="prefError"></p>
  </section>
- <div class="stamp" role="status" aria-live="polite"><i aria-hidden="true"></i><span id="status" data-i="loadingNotes">Loading notes…</span></div>
  <section id="problem" role="alert" hidden>
   <p id="reason"></p>
   <div id="diff" hidden></div>
