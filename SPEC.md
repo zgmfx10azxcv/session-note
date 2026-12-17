@@ -1,4 +1,4 @@
-# Session Note 0.6.6
+# Session Note 0.6.7
 
 ## Sidebar
 
@@ -10,7 +10,7 @@ The panel heading aligns with the leading edge of the field icons. Both the summ
 
 ## Languages
 
-The globe opens two independent selectors, both defaulting to auto. The client resolves the UI locale at startup and on host context changes. Ten complete dictionaries are bundled at build time. No external translation service is involved. Dates use the resolved locale. The header and history use local 24-hour time (00:00–23:59). The status follows the heading, with the saved chat name on a separate second row. On very narrow German layouts the model picker moves below the summary button.
+The globe opens two independent selectors, both defaulting to auto. The client resolves the UI locale at startup and on host context changes. Ten complete dictionaries are bundled at build time. No external translation service is involved. Dates use the resolved locale. The header and history use local 24-hour time (00:00–23:59). The status follows the heading. The second row wraps a nonempty chat name in literal square brackets. Only the inner text truncates. The tooltip contains the complete bracketed name. The stored name is unchanged. On very narrow German layouts the model picker moves below the summary button.
 
 The panel-only set_note_language tool validates its chat binding and one allowed language code per call. The language_preferences table is created only when a user changes a setting. It holds two preferences shared by all local chats, separate from revisions. The panel reloads them on open and refresh. The assistant receives only summaryLanguage along with the current note. Preview requests carry the selected summary language and resolve to fixed instructions on the server. Auto uses the primary language of the user’s own messages, prioritizing recent messages when mixed.
 
@@ -21,6 +21,14 @@ The stdio MCP server binds a note to the current chat ID supplied by the host. T
 - The thread entry point `open_thread_notes` loads the current note. The panel reads current and older versions with `load_note_panel` and edits fields with `save_note_panel`.
 - The assistant reads with `read_thread_note` and updates only the intended fields with `update_thread_note`. Neither tool exposes retired fields.
 - User text stays in its original language. Opening the editor never triggers a translation or a summary.
+
+## Panel lifecycle
+
+The desktop build threshold is 26.928.20710. The panel queues early launcher data until initialization completes. A rejected desktop version stays locked even if a tool result arrives later.
+
+After the initial read, panel loads and saves include the current binding. The server checks it before returning note content. A mismatch clears the editor, history, conflict text and preview and requires reopening the panel. The revision token remains mandatory on writes. Legacy requests without the optional binding still use the host chat and token.
+
+Overlapping edits are resolved one field at a time. Changes to other fields survive either choice. The normal teardown request waits for queued writes and reports an error for unresolved changes. A forced process exit cannot guarantee delivery. History navigation disables restore during a read. Leaving the history view invalidates outstanding reads.
 
 ## Summaries
 

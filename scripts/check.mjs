@@ -18,6 +18,8 @@ const dir=item.source.path+'/';
 const plugin=json(dir+'plugin.json');
 assert.equal(plugin.name,item.name);
 assert.equal(plugin.version,json('package.json').version);
+assert(read(dir+'panel.html').includes(plugin.version));
+assert(read(dir+'server.cjs').includes(plugin.version));
 assert.equal(plugin.extensions['com.openai'].interface.displayName,'Session Note');
 assert.deepEqual(json(dir+'mcp.json').mcpServers,{
   'thread-notes':{type:'stdio',command:'node',args:['${PLUGIN_ROOT}/server.cjs'],cwd:'${PLUGIN_ROOT}'}

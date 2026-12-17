@@ -13,6 +13,21 @@ npm test
 
 The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- plugins/thread-notes` after rebuilding an unchanged checkout to check for build drift.
 
+## Panel regression tests
+
+Run these checks from the source tree after building. They exercise the bundled HTML and local MCP server using temporary SQLite files, simulated host messages and a fictional model. Outgoing browser requests are blocked. No ChatGPT login is required.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r tests/requirements.txt
+python -m playwright install --only-shell chromium
+python tests/panel.py
+npm audit --audit-level=high --package-lock-only
+```
+
+To use an existing headless shell, set `PANEL_BROWSER` to its executable path and skip the browser install. CI checks both Node majors on macOS 15 and the latest macOS runner. Dependabot checks npm, Python test dependencies and GitHub Actions weekly once enabled on GitHub. Review proposed changes and rebuild before merging.
+
 ## Before sending a pull request
 
 1. Keep changes focused. Edit files in `src/` and rebuild the tracked `panel.html`, `server.cjs` and `THIRD-PARTY.txt` together. Check for new upstream notices.

@@ -30,10 +30,13 @@ const bound = handler => (args,extra)=>{
     return handler(scope,args,extra);
   } catch {return error('Could not access local notes. Keep this panel open and retry.','localError')}
 };
+const panelBinding=z.string().regex(/^[0-9a-f]{20}$/);
+const switched='The chat changed. Reopen Session Note.';
 const edits = Object.fromEntries(fields.map(k=>[k,z.string().max(limits[k]).optional()]));
 const updateSchema = z.strictObject({token:z.string().regex(/^[0-9a-f]{32}$/), ...edits});
 function edit(author) {
-  return bound((scope,{token,...patch})=>{
+  return bound((scope,{token,binding,...patch})=>{
+    if(binding&&binding!==scope.slice(0,20))return error(switched,'switched');
     if(!fields.some(k=>patch[k]!=null)) return error('Provide at least one field to update.');
     const result=store.save(scope,token,patch,author);
     if(author==='user')return forPanel(result);
@@ -57,8 +60,9 @@ function syncLauncher(preferences,hostLocale){
   if(title!==launcher.title)launcher.update({title});
 }
 mcp.registerTool('load_note_panel',{title:'Load notes',description:'Load the latest note or a previous version for this chat.',inputSchema:z.strictObject({
-  revision:z.number().int().min(0).optional(),ifToken:z.string().optional(),hostLocale:hostLanguage
+  binding:panelBinding.optional(),revision:z.number().int().min(0).optional(),ifToken:z.string().optional(),hostLocale:hostLanguage
 }),annotations,_meta:privateUI},bound((scope,args)=>{
+  if(args.binding&&args.binding!==scope.slice(0,20))return error(switched,'switched');
   const preferences=store.preferences();
   syncLauncher(preferences,args.hostLocale);
   const note=store.read(scope,args.revision);
@@ -66,7 +70,7 @@ mcp.registerTool('load_note_panel',{title:'Load notes',description:'Load the lat
   if(args.revision!=null&&note.revision!==args.revision)return forPanel({ok:false,code:'expired'});
   return forPanel({ok:true,note,preferences});
 }));
-mcp.registerTool('save_note_panel',{title:'Save notes',description:'Save the fields edited in the sidebar.',inputSchema:updateSchema,annotations:writable,_meta:privateUI},edit('user'));
+mcp.registerTool('save_note_panel',{title:'Save notes',description:'Save the fields edited in the sidebar.',inputSchema:updateSchema.extend({binding:panelBinding.optional()}),annotations:writable,_meta:privateUI},edit('user'));
 const summarizing=new Set();
 const explanations={
   history:'Could not read this chat. Check that it is saved on this Mac and try again.',
@@ -82,9 +86,7 @@ const explanations={
   unsafe:'Could not start an isolated summary. Your notes are unchanged.',
   generation:'ChatGPT could not generate a summary. Your notes are unchanged.'
 };
-const panelBinding=z.string().regex(/^[0-9a-f]{20}$/);
 const cloudRead={...annotations,openWorldHint:true};
-const switched='The chat changed. Reopen Session Note.';
 mcp.registerTool('set_note_language',{
   title:'Set note language',description:'Save one language preference on this Mac. Only available to the sidebar.',
   inputSchema:z.strictObject({binding:panelBinding,kind:z.enum(['ui','summary']),locale:z.enum(choices),hostLocale:hostLanguage}),

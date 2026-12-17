@@ -1,0 +1,312 @@
+"""Exercise the shipped panel with a local MCP server and a synthetic desktop host."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from uuid import uuid4
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+PLUGIN = ROOT / "plugins/thread-notes"
+HOST = """
+<style>body{margin:0}iframe{width:100vw;height:100vh;border:0;display:block}</style>
+<script>
+window.gates = {};
+window.writes = 0;
+window.addEventListener("message", async e => {
+  const {method,id,params}=e.data;
+  if(id==="close-panel"){
+    window.closedAt={writes:window.writes, error:e.data.error};
+    if(!e.data.error) document.querySelector("iframe").remove();
+    return;
+  }
+  if(!method)return;
+  const reply=data=>e.source.postMessage({jsonrpc:"2.0",...data},"*");
+  if(method==="ui/initialize"){
+    reply({id,result:{protocolVersion:params.protocolVersion,hostInfo:{name:"test",version},
+      hostCapabilities:{serverTools:{},serverResources:{}},
+      hostContext:{theme,displayMode:"fullscreen",locale}}});
+  }else if(method==="ui/notifications/initialized"){
+    reply({method:"ui/notifications/tool-result",params:await localRpc({name:"open_thread_notes"})});
+    window.delivered=true;
+  }else if(method==="tools/call"){
+    const key=params.arguments?.revision?"history":params.name;
+    if(gates[key]){
+      await new Promise(resolve=>gates[key]=resolve);
+      if(!document.querySelector("iframe"))return;
+    }
+    const result=await localRpc(params);
+    if(key==="save_note_panel")window.writes++;
+    reply({id,result});
+    if(key==="history")window.historyReplies=(window.historyReplies||0)+1;
+  }
+});
+</script>"""
+
+
+class Panel(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.pw = sync_playwright().start()
+        cls.addClassCleanup(cls.pw.stop)
+        cls.browser = cls.pw.chromium.launch(headless=True, executable_path=os.getenv("PANEL_BROWSER"))
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.server = subprocess.Popen(
+            ["node", str(PLUGIN / "server.cjs")], text=True, stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE, env=dict(os.environ, THREAD_NOTES_TEST_DIR=tmp.name))
+        self.addCleanup(self.shutdown)
+        self.seq = 0
+        self.sid = str(uuid4())
+        self.title = "接續 Session Note 專案"
+        self.rpc("initialize", dict(protocolVersion="2025-11-25", capabilities={},
+                                    clientInfo=dict(name="panel-test", version="1")))
+        self.server.stdin.write('{"jsonrpc":"2.0","method":"notifications/initialized"}\n')
+        self.page = self.browser.new_page(viewport=dict(width=375, height=670))
+        self.addCleanup(self.page.close)
+        self.page.set_default_timeout(5000)
+        self.errors = []
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.route("**/*", lambda route: route.abort())
+        self.page.expose_function("localRpc", self.bridge)
+        self.page.set_content(HOST)
+
+    def tearDown(self):
+        self.assertEqual(self.errors, [])
+
+    def shutdown(self):
+        self.server.stdin.close()
+        self.server.wait(timeout=5)
+        self.server.stdout.close()
+
+    def rpc(self, method, params):
+        self.seq += 1
+        request = dict(jsonrpc="2.0", id=self.seq, method=method, params=params)
+        self.server.stdin.write(json.dumps(request) + "\n")
+        self.server.stdin.flush()
+        while True:
+            result = json.loads(self.server.stdout.readline())
+            if "id" in result:
+                self.assertEqual(result["id"], self.seq)
+                return result["result"]
+
+    def tool(self, name, **args):
+        return self.rpc("tools/call", dict(name=name, arguments=args, _meta=dict(threadId=self.sid)))
+
+    def note(self):
+        return self.tool("read_thread_note")["structuredContent"]
+
+    def update(self, **patch):
+        result = self.tool("update_thread_note", token=self.note()["token"], **patch)
+        self.assertTrue(result["structuredContent"]["ok"])
+
+    def bridge(self, params):
+        name, args = params["name"], params.get("arguments", {})
+        # Never request a real chat, account or model.
+        if name in ("list_summary_models", "preview_thread_summary"):
+            binding = self.note()["binding"]
+            if args["binding"] != binding:
+                return dict(isError=True, content=[], _meta=dict(threadNotesError="switched"))
+            data = dict(binding=binding, chatName=self.title, current="demo",
+                        models=[dict(id="demo", name="Demo")])
+            if name == "preview_thread_summary":
+                data["draft"] = dict(goal="Workshop", thought="Confirm seating.", model="demo",
+                                     modelName="Demo", turns=2, clipped=False)
+            return dict(content=[], _meta=dict(threadNotes=data))
+        return self.tool(name, **args)
+
+    def open(self, version="26.928.20710", locale="zh-TW", theme="light", supported=True):
+        self.page.evaluate("""opts=>{
+          Object.assign(window,opts);
+          const f=document.createElement('iframe');f.srcdoc=html;document.body.append(f);
+        }""", dict(html=(PLUGIN / "panel.html").read_text(), version=version, locale=locale, theme=theme))
+        self.page.wait_for_function("window.delivered")
+        self.f = self.page.frames[-1]
+        if supported:
+            expect(self.loc("model")).to_be_enabled()
+        return self.f
+
+    def loc(self, name):
+        return self.f.locator("#" + name)
+
+    def hold(self, key):
+        self.page.evaluate("k=>gates[k]=true", key)
+
+    def release(self, key):
+        self.page.wait_for_function("k=>typeof gates[k]==='function'", arg=key)
+        self.page.evaluate("k=>{gates[k]();delete gates[k]}", key)
+
+    def test_title_preview_and_restore(self):
+        self.update(goal="Plan")
+        self.open()
+        expect(self.loc("chatName")).to_have_text("[接續 Session Note 專案]")
+        self.title = "A <b> & B"
+        self.loc("refresh").click()
+        expect(self.loc("chatName")).to_have_text("[A <b> & B]")
+        self.assertEqual(self.loc("chatName").locator("b").count(), 0)
+        self.title = ""
+        self.loc("refresh").click()
+        expect(self.loc("chatName")).to_be_hidden()
+        self.loc("summarize").click()
+        expect(self.loc("applyDraft")).to_be_visible()
+        self.assertEqual(self.note()["thought"], "")
+        self.loc("applyDraft").click()
+        expect(self.loc("history")).to_be_enabled()
+        self.assertEqual(self.note()["thought"], "Confirm seating.")
+        self.loc("history").click()
+        self.loc("restore").click()
+        expect(self.loc("history")).to_be_enabled()
+        self.assertEqual(self.note()["thought"], "")
+        self.assertEqual(self.note()["revision"], 3)
+
+    def conflict(self, **remote):
+        self.update(goal="A", thought="B")
+        self.open()
+        self.hold("save_note_panel")
+        self.loc("goal").fill("local goal")
+        self.loc("thought").fill("local progress")
+        self.update(**remote)
+        self.release("save_note_panel")
+        expect(self.loc("diff")).to_be_visible()
+        self.loc("accept").click()
+
+    def test_preserve_other_edit(self):
+        self.conflict(goal="external")
+        expect(self.loc("goal")).to_have_value("external")
+        expect(self.loc("thought")).to_have_value("local progress")
+        expect(self.loc("history")).to_be_enabled()
+        self.assertEqual(self.note()["thought"], "local progress")
+
+    def test_choose_per_field(self):
+        self.conflict(goal="external", thought="remote")
+        expect(self.loc("diff")).to_contain_text("remote")
+        self.loc("keep").click()
+        expect(self.loc("history")).to_be_enabled()
+        self.assertEqual(self.note()["goal"], "external")
+        self.assertEqual(self.note()["thought"], "local progress")
+
+    def test_refresh_does_not_block_models(self):
+        self.open()
+        self.hold("load_note_panel")
+        self.loc("refresh").click()
+        self.page.wait_for_function("typeof gates.load_note_panel==='function'")
+        expect(self.loc("model")).to_be_enabled()
+        self.release("load_note_panel")
+        expect(self.loc("refresh")).to_be_enabled()
+        expect(self.loc("summarize")).to_be_enabled()
+
+    def test_teardown_waits_for_last_edit(self):
+        self.open()
+        self.hold("save_note_panel")
+        self.loc("thought").fill("first")
+        self.loc("thought").fill("first + last")
+        self.page.evaluate("""document.querySelector('iframe').contentWindow.postMessage(
+          {jsonrpc:'2.0',method:'ui/resource-teardown',id:'close-panel',params:{}},'*')""")
+        self.release("save_note_panel")
+        self.page.wait_for_function("window.closedAt")
+        result = self.page.evaluate("window.closedAt")
+        self.assertIsNone(result.get("error"))
+        self.assertEqual(result["writes"], 2)
+        self.assertEqual(self.note()["thought"], "first + last")
+
+    def test_teardown_rejects_unresolved_edit(self):
+        self.open()
+        self.hold("save_note_panel")
+        self.loc("goal").fill("pending")
+        self.update(goal="remote")
+        self.release("save_note_panel")
+        expect(self.loc("diff")).to_be_visible()
+        self.page.evaluate("""document.querySelector('iframe').contentWindow.postMessage(
+          {jsonrpc:'2.0',method:'ui/resource-teardown',id:'close-panel',params:{}},'*')""")
+        self.page.wait_for_function("window.closedAt")
+        self.assertIsNotNone(self.page.evaluate("window.closedAt.error"))
+        expect(self.loc("goal")).to_have_value("pending")
+        self.loc("keep").click()
+        expect(self.loc("history")).to_be_enabled()
+        self.assertEqual(self.note()["goal"], "pending")
+
+    def test_switch_to_blank_chat(self):
+        self.update(goal="old chat")
+        self.open()
+        self.sid = str(uuid4())
+        self.loc("refresh").click()
+        expect(self.loc("goal")).to_be_disabled()
+        expect(self.loc("goal")).to_have_value("")
+        expect(self.loc("chatName")).to_be_hidden()
+        expect(self.loc("reason")).to_contain_text("對話已切換")
+        self.assertEqual(self.note()["revision"], 0)
+
+    def test_switch_during_save(self):
+        self.update(goal="A")
+        self.open()
+        self.hold("save_note_panel")
+        self.loc("goal").fill("unfinished")
+        old = self.sid
+        self.sid = str(uuid4())
+        self.release("save_note_panel")
+        expect(self.loc("goal")).to_be_disabled()
+        expect(self.loc("goal")).to_have_value("")
+        self.assertEqual(self.note()["revision"], 0)
+        self.sid = old
+        self.assertEqual(self.note()["goal"], "A")
+
+    def test_switch_while_viewing_history(self):
+        self.update(goal="old")
+        self.update(goal="new")
+        self.open()
+        self.loc("history").click()
+        expect(self.loc("olderText")).to_contain_text("old")
+        self.sid = str(uuid4())
+        self.f.evaluate("window.dispatchEvent(new Event('focus'))")
+        expect(self.loc("olderText")).to_be_empty()
+        expect(self.loc("past")).to_be_hidden()
+        expect(self.loc("goal")).to_be_disabled()
+
+    def test_narrow_title_and_languages(self):
+        self.title = "Workshop " * 40
+        self.page.set_viewport_size(dict(width=270, height=650))
+        self.open(locale="de", theme="dark")
+        expect(self.loc("chatName")).to_have_attribute("title", "[" + self.title.strip() + "]")
+        self.assertTrue(self.loc("chatName").locator("span").evaluate("n=>n.scrollWidth>n.clientWidth"))
+        self.assertTrue(self.f.evaluate("document.documentElement.scrollWidth<=innerWidth"))
+        self.loc("settings").click()
+        self.loc("summaryLanguage").select_option("ja")
+        expect(self.loc("uiLanguage")).to_be_enabled()
+        self.loc("uiLanguage").select_option("zh-TW")
+        expect(self.f.locator("h1")).to_have_text("對話筆記")
+        expect(self.loc("summaryLanguage")).to_have_value("ja")
+        self.assertEqual(self.note()["revision"], 0)
+
+    def test_old_host_stays_locked(self):
+        self.update(goal="hidden")
+        self.open(version="26.928.20709", supported=False)
+        expect(self.loc("reason")).to_contain_text("請更新")
+        expect(self.loc("goal")).to_be_disabled()
+        expect(self.loc("goal")).to_have_value("")
+
+    def test_back_ignores_delayed_history(self):
+        for n in ("one", "two", "three"):
+            self.update(goal=n)
+        self.open()
+        self.loc("history").click()
+        expect(self.loc("olderText")).to_contain_text("two")
+        self.hold("history")
+        self.loc("older").click()
+        expect(self.loc("restore")).to_be_disabled()
+        self.loc("back").click()
+        self.release("history")
+        self.page.wait_for_function("window.historyReplies===2")
+        self.f.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+        expect(self.loc("past")).to_be_hidden()
+        expect(self.loc("goal")).to_have_value("three")
+        self.assertEqual(self.note()["revision"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

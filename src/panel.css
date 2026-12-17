@@ -15,7 +15,8 @@ header h1{grid-area:1/1}
 #status{overflow:hidden;text-overflow:ellipsis;min-width:0}
 #savedTime{flex:none;font-variant-numeric:tabular-nums}
 #savedTime::before{content:'·';margin-right:5px}
-#chatName{grid-column:1/-1;grid-row:2;color:var(--quiet);font-size:15px;line-height:1.45;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#chatName{display:flex;grid-column:1/-1;grid-row:2;color:var(--quiet);font-size:15px;line-height:1.45;min-width:0;white-space:nowrap}
+#chatName span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .actions{grid-column:3;grid-row:1;gap:2px;justify-self:end}
 @media(max-width:490px){
   header{column-gap:7px}

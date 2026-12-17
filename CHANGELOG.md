@@ -1,5 +1,13 @@
 # Changes
 
+## 0.6.7 · macOS beta
+
+- Preserve unrelated edits when resolving conflicts and wait for queued saves on normal panel teardown.
+- Clear stale chat data on a binding change. Ignore late history replies and keep unsupported desktop builds locked.
+- Show saved chat names in square brackets and keep both brackets visible on narrow screens.
+- Mask more credential formats and Mac paths in summary inputs and previews.
+- Add isolated panel regression tests, dependency checks and illustrated installation instructions.
+
 ## 0.6.6 · macOS beta
 
 - Moved the save indicator and time next to the panel heading. The chat name now stays on the second line at every width.

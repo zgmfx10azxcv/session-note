@@ -7,10 +7,12 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
+      fail-fast: false
       matrix:
+        os: [macos-15, macos-latest]
         node: [24, 26]
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -21,10 +23,18 @@ jobs:
           node-version: ${{ matrix.node }}
           package-manager-cache: false
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm audit --audit-level=high --package-lock-only
       - run: npm run build
       - run: git diff --exit-code -- plugins/thread-notes
       - run: npm run check
       - run: bash -n scripts/install.sh
       - run: npm test
+      - name: Exercise the bundled panel with fictional chats
+        run: |
+          python3 -m venv "$RUNNER_TEMP/panel-env"
+          source "$RUNNER_TEMP/panel-env/bin/activate"
+          python -m pip install -r tests/requirements.txt
+          python -m playwright install --only-shell chromium
+          python tests/panel.py
       - run: npm run release
       - run: cd dist && shasum -a 256 -c SHA256SUMS

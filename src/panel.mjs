@@ -39,7 +39,7 @@ function renderLanguage(){
   if(modelState==='initial')picker.options[0].text=t('loading');
   updatePicker();
   if(past)showPast();
-  if(conflict)showText(el('diff'),conflict,changed().filter(k=>conflict[k]!==current[k]));
+  if(conflict)showConflict();
   if(current&&!past&&!failed&&!saving&&!changed().length)ready();
   resize();
 }
@@ -75,7 +75,7 @@ for(const kind of ['ui','summary']){
 const changed=()=>keys.filter(k=>el(k).value!==current[k]);
 const pick=ks=>Object.fromEntries(ks.map(k=>[k,el(k).value]));
 let current=null, conflict=null, past=null, composing=false, connected=false, saving=null,
-  loading=false, failed=false, pending=null, lastWrite=0, ended=false;
+  loading=false, readingHistory=false, failed=false, pending=null, lastWrite=0, ended=false;
 
 // The preview stays out of the editor until the user accepts it.
 let generation=null, draft=null;
@@ -98,8 +98,14 @@ function updatePicker(){
 function displayChatName(name){
   const node=el('chatName');
   const text=typeof name==='string'?name.trim():'';
-  node.textContent=text;
-  node.title=text;
+  const label=text?'['+text+']':'';
+  node.replaceChildren();
+  if(text){
+    const name=document.createElement('span');
+    name.textContent=text;
+    node.append('[',name,']');
+  }
+  node.title=label;
   node.hidden=!text;
 }
 async function loadModels(){
@@ -130,7 +136,7 @@ async function loadModels(){
     modelState='ready';
   }catch(e){
     if(ended)return;
-    if(e.message==='switched')displayChatName('');
+    if(e.message==='switched')return stopPanel('switched');
     modelState='error';
     picker.replaceChildren(new Option(t('unavailable'),'-'));picker.options[0].dataset.i='unavailable';
     setLabel('modelMessage',errorKey(e,'list'));
@@ -146,7 +152,7 @@ function draftButtons(){
   el('settings').disabled=!current||ended;
   el('uiLanguage').disabled=writingPrefs;
   el('summaryLanguage').disabled=writingPrefs||!!generation;
-  picker.disabled=!connected||!current||modelState!=='ready'||!!(fetchingModels||past||failed||conflict||ended||generation||draft);
+  picker.disabled=!connected||!current||modelState!=='ready'||!!(fetchingModels||readingHistory||past||failed||conflict||ended||generation||draft);
   el('summarize').disabled=writingPrefs||picker.disabled||!picker.selectedOptions[0]||picker.selectedOptions[0].disabled;
   el('summarize').setAttribute('aria-expanded',String(!draftPane.hidden));
   el('applyDraft').disabled=!draft||!!(saving||failed||conflict||past||composing);
@@ -269,9 +275,25 @@ function resize(){
   }
   if(draft)renderDraft();
 }
+// A reused panel must not keep any text from the previous chat, even if
+// a pending save, model lookup, or history read completes after the switch.
+function stopPanel(reason){
+  if(ended)return;
+  ended=true;connected=false;historyEpoch++;
+  clearTimeout(pending);
+  current=conflict=past=initialResult=null;
+  closeDraft();displayChatName('');
+  for(const key of keys)el(key).value='';
+  for(const id of ['diff','olderText','when'])el(id).replaceChildren();
+  for(const id of ['editor','past','languages','modelWarning'])el(id).hidden=true;
+  el('editor').disabled=true;
+  problem(reason);
+  el('retry').hidden=true;
+}
 function display(note,skip=[]){
+  if(ended)return;
   if(!note||!note.binding||!note.token)throw new PanelError('readError');
-  if(current&&current.binding!==note.binding){displayChatName('');throw new PanelError('switched')}
+  if(current&&current.binding!==note.binding)return stopPanel('switched');
   current=note;
   for(const k of keys) if(!skip.includes(k)&&el(k).value!==note[k])el(k).value=note[k];
   el('editor').disabled=false;
@@ -288,6 +310,9 @@ function showText(box,note,fields){
     box.append(label,p);
   }
 }
+function showConflict(){
+  showText(el('diff'),conflict.note,[conflict.remaining[0]]);
+}
 function problem(message,remote){
   failed=true;
   conflict=remote||null;
@@ -295,10 +320,10 @@ function problem(message,remote){
   setLabel('reason',message);
   el('retry').hidden=!!remote;
   el('keep').hidden=el('accept').hidden=el('diff').hidden=!remote;
-  if(remote)showText(el('diff'),remote,changed().filter(k=>remote[k]!==current[k]));
+  if(remote){el('editor').disabled=true;showConflict()}
   stamp(current&&changed().length?'unsaved':'paused','error');
 }
-const report=e=>problem(errorKey(e,'localError'));
+const report=e=>{if(!ended)problem(errorKey(e,'localError'))};
 function unpack(result){
   if(result?.isError)throw new PanelError(result._meta?.threadNotesError||'readError');
   const data=result?._meta?.threadNotes??result?.structuredContent?.threadNotes;
@@ -307,7 +332,18 @@ function unpack(result){
 }
 async function rpc(name,args={},options={}){
   const epoch=prefsEpoch;
-  const result=unpack(await app.callServerTool({name,arguments:args},{timeout:10000,...options}));
+  if(ended)throw new PanelError('switched');
+  if(current&&(name==='load_note_panel'||name==='save_note_panel'))args.binding=current.binding;
+  let result;
+  try{
+    result=unpack(await app.callServerTool({name,arguments:args},{timeout:10000,...options}));
+    if(ended)throw new PanelError('switched');
+    const binding=result.note?.binding??result.binding;
+    if(current&&binding&&binding!==current.binding)throw new PanelError('switched');
+  }catch(e){
+    if(e instanceof PanelError&&(e.message==='switched'||(current&&e.message==='notSavedChat')))stopPanel('switched');
+    throw e;
+  }
   if(name==='load_note_panel'&&prefsEpoch===epoch)syncPrefs(result.preferences);
   return result;
 }
@@ -317,7 +353,12 @@ function refresh(){
   return refreshing;
 }
 async function loadCurrent(){
-  if(!connected||loading||saving||composing||conflict||past||ended)return;
+  if(!connected||loading||saving||composing||ended)return;
+  if(current&&(conflict||past||failed)){
+    // Verify the binding even while the editor is paused, without replacing edits.
+    try{await rpc('load_note_panel',{ifToken:current.token})}catch{/* A switch locks the panel in rpc. */}
+    return;
+  }
   if(current&&changed().length)return flush();
   loading=true;el('refresh').disabled=true;
   try{
@@ -337,24 +378,26 @@ async function saveOnce(){
   if(r.code==='conflict'){
     const local=changed();
     const overlaps=local.filter(k=>base[k]!==r.note[k]&&el(k).value!==r.note[k]);
-    if(overlaps.length)problem('conflict',r.note);
+    if(overlaps.length)problem('conflict',{note:r.note,remaining:overlaps});
     else display(r.note,local);
   }else{
     if(!r.ok)throw new PanelError('saveError');
     display(r.note,keys.filter(k=>el(k).value!==sent[k]));
   }
 }
-async function flush(){
+// All callers, including teardown, await the entire queue, not just one RPC.
+function flush(){
   clearTimeout(pending);
-  if(!current||past||composing||conflict||failed)return;
-  if(saving){await saving;return}
+  if(saving)return saving;
+  if(!current||ended||past||composing||failed)return;
   if(!changed().length){ready();return}
-  saving=saveOnce().catch(report);
-  await saving;saving=null;
-  if(!failed&&!composing){
-    if(changed().length) return flush();
-    ready();
-  }
+  saving=Promise.resolve().then(async()=>{
+    while(current&&!ended&&!past&&!composing&&!failed&&changed().length)await saveOnce();
+  }).catch(report).finally(()=>{
+    saving=null;
+    if(current&&!failed&&!ended&&!composing)ready();
+  });
+  return saving;
 }
 function edit(){
   resize();
@@ -375,12 +418,26 @@ window.addEventListener('resize',resize);
 el('refresh').onclick=el('retry').onclick=async()=>{
   if(!connected){location.reload();return}
   failed=false;el('problem').hidden=true;
-  if(past){past=null;el('past').hidden=true;el('editor').hidden=false;}
+  if(past)exitHistory();
   await refresh();
   void loadModels();
 };
-el('accept').onclick=()=>{const note=conflict;conflict=null;display(note)};
-el('keep').onclick=()=>{const note=conflict;conflict=null;display(note,changed());void flush()};
+function resolveField(useSaved){
+  if(!conflict||ended)return;
+  const {note,remaining}=conflict;
+  const key=remaining.shift();
+  if(useSaved)el(key).value=note[key];
+  if(remaining.length){showConflict();resize();return}
+  // Rebase only local changes on the latest snapshot. Untouched fields
+  // follow the server, including changes made while our save was in flight.
+  const local=changed();
+  conflict=null;
+  display(note,local);
+  void flush();
+}
+el('accept').onclick=()=>resolveField(true);
+el('keep').onclick=()=>resolveField(false);
+let historyEpoch=0;
 function showPast(){
   el('when').textContent=byline(past)+' · '+t('version')+' '+past.revision;
   showText(el('olderText'),past,keys.filter(k=>past[k]||current[k]));
@@ -389,10 +446,13 @@ async function preview(revision){
   if(refreshing)await refreshing;
   if(loading||!current||failed||saving||draft||generation||ended||changed().length)return;
   if(!draftPane.hidden)closeDraft();
-  loading=true;
+  const epoch=++historyEpoch;
+  readingHistory=loading=true;
+  for(const id of ['older','newer','restore','history'])el(id).disabled=true;
+  draftButtons();
   try{
     const r=await rpc('load_note_panel',{revision});
-    if(changed().length||saving)return;
+    if(epoch!==historyEpoch||ended||changed().length||saving||composing)return;
     if(!r.ok||r.note.binding!==current.binding)throw new PanelError('expired');
     past=r.note;
     el('past').hidden=false;el('editor').hidden=true;
@@ -400,14 +460,26 @@ async function preview(revision){
     el('older').disabled=past.revision<=Math.max(current.revision-79,1);
     el('newer').disabled=past.revision>=current.revision-1;
     stamp('past');
-  }catch(e){report(e)}finally{loading=false}
+  }catch(e){if(epoch===historyEpoch)report(e)}
+  finally{
+    if(epoch===historyEpoch){
+      readingHistory=loading=false;
+      el('restore').disabled=failed;
+      if(!failed&&!past&&!saving&&!changed().length)ready();
+      draftButtons();
+    }
+  }
 }
-function exitHistory(){past=null;el('past').hidden=true;el('editor').hidden=false;resize();ready()}
+function exitHistory(){
+  historyEpoch++;readingHistory=loading=false;past=null;
+  el('past').hidden=true;el('editor').hidden=false;resize();ready();
+}
 el('history').onclick=()=>preview(current.revision-1);
 el('older').onclick=()=>preview(past.revision-1);
 el('newer').onclick=()=>preview(past.revision+1);
 el('back').onclick=()=>{exitHistory();void refresh()};
 el('restore').onclick=()=>{
+  if(loading||failed||!past)return;
   const snapshot=past;
   exitHistory();
   for(const k of keys)el(k).value=snapshot[k];
@@ -434,22 +506,36 @@ function applyContext(ctx={}){
 app.onhostcontextchanged=ctx=>{
   const before=hostLocale;
   applyContext(ctx);
-  if(before!==hostLocale&&connected&&!failed&&(!current||!changed().length))void refresh();
+  if(connected&&before!==hostLocale&&(!current||failed||!changed().length))void refresh();
 };
-app.ontoolresult=result=>{
-  if(current||ended)return;
-  try{const data=unpack(result);syncPrefs(data.preferences);display(data.note)}catch(e){report(e)}
+let initialResult=null;
+function receiveNote(result){
+  if(ended)return;
+  if(!connected){initialResult=result;return}
+  try{
+    const data=unpack(result);
+    if(current&&data.note&&current.binding!==data.note.binding)return stopPanel('switched');
+    if(!current){syncPrefs(data.preferences);display(data.note)}
+  }catch(e){if(current)stopPanel('switched');else report(e)}
+}
+app.ontoolresult=receiveNote;
+app.onteardown=async()=>{
+  if(ended)return {};
+  closeDraft();composing=false;
+  await flush();
+  if(current&&changed().length)throw new Error(t('unsaved'));
+  ended=true;historyEpoch++;
+  return {};
 };
-app.onteardown=async()=>{closeDraft();composing=false;await flush();ended=true;return {}};
 window.addEventListener('blur',flush);
 window.addEventListener('pagehide',flush);
-window.addEventListener('focus',()=>{setTimeout(()=>{if(!failed&&!ended&&!past){
+window.addEventListener('focus',()=>{setTimeout(()=>{if(!ended){
   void refresh();
-  if(Date.now()-lastModelLoad>60000)void loadModels();
+  if(!failed&&Date.now()-lastModelLoad>60000)void loadModels();
 }},180)});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden)void flush();
-  else if(!failed){void refresh();void loadModels()}
+  else{void refresh();if(!failed)void loadModels()}
 });
 document.addEventListener('keydown',ev=>{
   if((ev.metaKey||ev.ctrlKey)&&ev.key.toLowerCase()==='s'){ev.preventDefault();void flush()}
@@ -459,15 +545,16 @@ document.addEventListener('keydown',ev=>{
 });
 async function start(){
   await app.connect();
-  const version=app.getHostVersion()?.version?.split('.').map(Number);
-  if(version?.length===3&&version[0]>=20&&(version[0]<26||version[0]===26&&(version[1]<928||version[1]===928&&version[2]<20710))){
-    el('editor').disabled=true;problem('update');return;
+  applyContext(app.getHostContext());
+  const parts=app.getHostVersion()?.version?.match(/^(\d+)\.(\d+)\.(\d+)/);
+  if(parts){
+    const [,major,minor,build]=parts.map(Number);
+    if(major>=20&&(major<26||major===26&&(minor<928||minor===928&&build<20710)))return stopPanel('update');
   }
   connected=true;
-  applyContext(app.getHostContext());
-  if(current){ready();void loadModels()}
+  if(initialResult){const result=initialResult;initialResult=null;receiveNote(result)}
   setTimeout(()=>{if(!failed&&(!current||!changed().length))void refresh()},300);
-  setInterval(()=>{if(!ended&&!document.hidden&&!failed&&current&&!changed().length)void refresh()},9000);
+  setInterval(()=>{if(!ended&&!document.hidden&&current&&(failed||!changed().length))void refresh()},9000);
 }
 renderLanguage();
 start().catch(report);

@@ -121,7 +121,7 @@ test('新版只提供兩欄，舊版內容保留在資料庫且不傳到面板�
  try{
   const tools=(await s.call('tools/list',{})).tools;
   for(const t of tools.filter(t=>['save_note_panel','update_thread_note'].includes(t.name))){
-    assert.deepEqual(Object.keys(t.inputSchema.properties).sort(),['goal','thought','token']);
+    assert.deepEqual(Object.keys(t.inputSchema.properties).sort(),[...(t.name==='save_note_panel'?['binding']:[]),'goal','thought','token']);
   }
   const html=(await s.call('resources/read',{uri:tools.find(t=>t.name==='open_thread_notes')._meta.ui.resourceUri})).contents[0].text;
   assert.doesNotMatch(html,/回來先做|暫存想法|id="(?:next|extra|aside)"/);
@@ -404,4 +404,32 @@ test('The field labels are localized without changing note keys',()=>{
  assert.deepEqual([messages.en.goal,messages.en.thought],['Session Goal','Working Notes']);
  assert.deepEqual([messages['zh-TW'].goal,messages['zh-TW'].thought],['對話目標','工作紀錄']);
  for(const m of Object.values(messages))assert(m.goal&&m.thought&&m.goal!==m.thought);
+});
+
+test('Panel reads and writes reject a different chat before returning any data',async()=>{
+ const s=await start(temp()),a=randomUUID(),b=randomUUID();
+ try{
+  const {binding,token}=(await s.invoke(a,'open_thread_notes'))._meta.threadNotes.note;
+  for(const [name,args] of [['load_note_panel',{binding,revision:1}],['save_note_panel',{binding,token,goal:'wrong'}]]){
+   const response=await s.invoke(b,name,args);
+   assert.equal(response._meta.threadNotesError,'switched');
+   assert.equal(response._meta.threadNotes,undefined);
+  }
+  assert.equal((await s.invoke(b,'read_thread_note')).structuredContent.revision,0);
+ }finally{await s.close()}
+});
+
+test('Summary input and drafts redact structured secrets, bearer values and Mac paths',()=>{
+ const cases=[
+  '{"password": "demo_hidden with spaces"}', '{"api_key":"demo_hidden"}',
+  'Bearer: demo_hidden', 'APP_PASSWORD=demo_hidden', 'Token: Bearer demo_hidden.test.value', 'Authorization: Bearer demo_hidden',
+  'github_pat_'+'demo_hidden_123456789', ['','Users','example','My Files','demo_hidden.txt'].join('/'),
+  '~/Library/Application Support/demo_hidden', '密碼：「demo_hidden with spaces」'
+ ];
+ for(const text of cases){
+  const sentence='Review '+text+'。';
+  const src=prepareTurns({data:[{id:'demo',items:[human(sentence)]}]});
+  const draft=parseDraft(JSON.stringify({goal:'Test',thought:sentence}),src,{id:'test'});
+  assert.doesNotMatch(JSON.stringify([src,draft]),/demo_hidden|with spaces|\/Users\/example/);
+ }
 });

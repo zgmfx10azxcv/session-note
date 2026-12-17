@@ -12,7 +12,7 @@ Session Note runs under your macOS login. The project has no developer-run stora
 | Click Summarize | The plugin requests user text, submitted choices and final replies from the current conversation. It prioritizes the opening and up to 24 recent turns, subject to length limits. It sends selected text and language instructions to ChatGPT in a temporary session using your account. It excludes attachment payloads, tool output and progress messages. Text previously pasted or repeated in the conversation can still be included. |
 | Discard or cancel | A preview reaches the editor only after acceptance. Canceling or discarding cannot retract text already sent or undo usage. The temporary session is not a promise of zero service-side retention. |
 
-**Avoid entering secrets.** Filtering is limited. Existing editor fields are not directly included in the summary request. To keep sensitive text away from the model, avoid summarizing chats containing it and avoid making it available through assistant tools. See [OpenAI’s privacy policy](https://openai.com/policies/privacy-policy/) for the service.
+**Avoid entering secrets.** The summary filter attempts to mask quoted password fields, bearer values, common GitHub tokens and Mac home-directory paths before sending excerpts and before displaying drafts. It may miss some values or remove nearby text. Manual notes are saved as typed. Existing editor fields are not directly included in the summary request. To keep sensitive text away from the model, avoid summarizing chats containing it and avoid making it available through assistant tools. See [OpenAI’s privacy policy](https://openai.com/policies/privacy-policy/) for the service.
 
 ### Storage, backup and deletion
 
@@ -28,7 +28,7 @@ Deleting a chat or uninstalling the plugin leaves local data in place. Clearing 
 - **編輯及還原**　對話目標、工作紀錄、編輯者類型、時間與每段最多 80 個版本保存在本機。介面與摘要語言為跨對話共用設定。對話識別碼以 SHA-256 衍生索引，筆記正文沒有額外加密。
 - **助理讀寫**　助理可以透過工具存取目前對話的筆記。讀取時，模型會取得兩個欄位及摘要語言。在已使用筆記的對話裡，助理可記錄已確認的決定或進度。
 - **AI 整理**　外掛使用你的 ChatGPT 帳號，把對話節錄和語言指示送到臨時工作階段。節錄可能包含使用者訊息、選項回答及助理最後回覆，長對話優先取開頭與最近 24 輪，另有字數限制。附件本體、工具輸出與進度訊息會排除。編輯器欄位不直接放進摘要要求，但已在對話出現過的內容仍可能被收錄。
-- **捨棄或取消**　預覽需經接受才會加入筆記。取消無法收回已送出的內容或使用額度。臨時工作階段不保證服務端零留存。敏感資料過濾有其限制，請避免輸入密碼、金鑰或機密資料。[OpenAI 隱私權政策](https://openai.com/policies/privacy-policy/)
+- **捨棄或取消**　預覽需經接受才會加入筆記。取消無法收回已送出的內容或使用額度。臨時工作階段不保證服務端零留存。送出節錄前和顯示摘要前，外掛會嘗試遮蔽常見的 JSON 密碼欄位、Bearer 憑證、GitHub 權杖及 Mac 家目錄路徑。手寫筆記仍按原文儲存。過濾可能遺漏敏感內容，也可能移除相鄰文字，請避免輸入密碼、金鑰或機密資料。[OpenAI 隱私權政策](https://openai.com/policies/privacy-policy/)
 
 ### 儲存、備份與刪除
 

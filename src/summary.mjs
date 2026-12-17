@@ -15,8 +15,11 @@ function clean(text){
     .replace(/<(?:(?:environment|app)_context|system_reminder|INSTRUCTIONS)>[\s\S]*?<\/(?:environment_context|app_context|system_reminder|INSTRUCTIONS)>/gi,'')
     .replace(/^::.*$/gm,'').replace(/\x60\x60\x60[\s\S]*?(?:\x60\x60\x60|$)/g,'[code omitted]')
     .replace(/!?\[([^\]]*)\]\([^)]+\)/g,'$1').replace(/https?:\/\/[^\s\u3000-\u9fff]+/gi,'[link]')
-    .replace(/(?:sk-|ghp_|xox[baprs]-)[\w-]{12,}/g,'[redacted]')
-    .replace(/(?:password|api[_ -]?key|密碼|金鑰|token|bearer)(?:\s*[=:：]\s*|\s+)[^\s，。]+/gi,'[redacted]')
+    // Handle quoted fields and bearer pairs before stripping single words.
+    .replace(/(?:sk-|gh[oprsu]_|github_pat_|xox[baprs]-)[\w-]{12,}/gi,'[redacted]')
+    .replace(/\bbearer\s+[a-z0-9._~+\/=-]+/gi,'[redacted]')
+    .replace(/(?:password|api[_ -]?key|(?:access[_ -]?|refresh[_ -]?)?token|bearer|密碼|金鑰)["']?(?:\s*[=:：]\s*|\s+)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|「[^」\n]*」|[^\s，。]+)/gi,'[redacted]')
+    .replace(/(?:file:\/\/)?(?:\/Users\/|~\/|\/private\/(?:var|tmp)\/)[^\r\n"'<>\x60，。；、,;)]*/gi,'[path]')
     .replace(/[\t\n\r ]+/g,' ').trim();
 }
 // Only visible dialogue is eligible. Tool responses, reasoning, attachments and progress are excluded.
