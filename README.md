@@ -2,35 +2,23 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-## Install v0.6.12
+## Install or update v0.6.13
 
-You need Git, Codex CLI with plugin support, Node.js 24+ and authenticated HTTPS access to this private GitHub repository. Run these commands in Terminal on your Mac.
-
-```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
-codex plugin add thread-notes@local-thread-notes
-```
-
-Run `codex plugin list --marketplace local-thread-notes --json` to verify the installation. Once `version` is `0.6.12` and both `installed` and `enabled` are `true`, [open your first note](#try-it-in-one-minute).
-
-## Update to v0.6.12
-
-Save your notes and close the panel. Use `codex plugin marketplace list --json` to confirm that only Session Note uses `local-thread-notes`. These commands check the tag before switching the old source to GitHub. Your local notes stay in place. Skip this step if you want to keep using a development checkout.
+Paste this line into Terminal on your Mac. Before updating, save your notes and close the panel.
 
 ```sh
-git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.12 >/dev/null &&
-codex plugin marketplace remove local-thread-notes &&
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
-codex plugin add thread-notes@local-thread-notes
+(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
 ```
 
-After updating, verify the version as described above and reopen the panel. If the download fails after the old source was removed, reconnect and rerun the install commands.
+When you see `Session Note 0.6.13 installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+
+**Private beta** requires Git with HTTPS access to this repository. The command downloads and runs the [v0.6.13 installer](scripts/install.sh) in a temporary folder and removes that folder on exit. Updates preserve notes, history, checkboxes and language settings.
 
 ## About Session Note
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.12 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.13 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -39,8 +27,8 @@ After updating, verify the version as described above and reopen the panel. If t
 ## What you need
 
 - macOS with [ChatGPT for Mac](https://chatgpt.com/download/) **26.928.20710 or later** and access to local Codex chats, plugins and the right sidebar. Workspace policy may restrict local tools.
-- [Node.js 24 or later](https://nodejs.org/en/download) with SQLite. The desktop app must be able to run `node`.
-- [Codex CLI](https://learn.chatgpt.com/docs/cli/reference) with `codex plugin` support and Git.
+- Git for installation and updates. If macOS prompts you to install the command line tools, finish that step and rerun the same command.
+- Session Note tries the Codex and Node.js runtimes bundled with ChatGPT first. If either is unavailable, update ChatGPT or install the missing tool separately. Use [Codex CLI](https://learn.chatgpt.com/docs/cli/reference) with plugin support and [Node.js 24+](https://nodejs.org/en/download) with SQLite.
 
 This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats are outside the supported setup. Prebuilt files are included. No npm install or API key is needed to use the plugin. AI summaries require a signed-in ChatGPT account, an available model and internet access.
 
@@ -66,9 +54,10 @@ The first row shows the checkbox and the chat name in bold square brackets, such
 
 ## Uninstall
 
-Save your notes and close the panel. The second command unregisters the dedicated source. Skip it if you need it for other plugins.
+Save your notes and close the panel. The last command unregisters the dedicated source. Skip it if you need it for other plugins.
 
 ```sh
+export PATH="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin:$PATH"
 codex plugin remove thread-notes@local-thread-notes
 codex plugin marketplace remove local-thread-notes
 ```
@@ -79,13 +68,14 @@ Uninstalling leaves your notes on disk.
 
 | Symptom | Check |
 | --- | --- |
-| Missing card | Check the local chat, workspace policy and installed version with the list command above. Restart the app. |
-| Server cannot start | Check `node -v` and `command -v node`. The desktop process must also find Node. |
+| Download failed | Check Git credentials and HTTPS access to the private repository, then rerun the command. |
+| Missing card | Check the local chat and workspace policy. Restart the app. |
+| Server cannot start | Update ChatGPT in /Applications or install Node.js 24+ with SQLite. |
 | Missing title or models | The plugin looks for the engine inside `/Applications/ChatGPT.app` or at `/opt/homebrew/bin/codex`. Check sign-in, then refresh. Manual notes work when model discovery fails. |
 | Edits conflict | Resolve one field at a time. Choosing the saved text keeps your edits to other fields. |
 | Chat changed | Reopen the panel in the intended chat. A binding change clears the old view. |
 | Unsaved changes | Keep the panel open, resolve conflicts or retry, and wait for Saved before quitting. A forced exit can interrupt a save. |
-| Different source already registered | Use the update commands above to switch to this GitHub version. |
+| Different source already registered | The installer leaves other sources alone. For a development checkout, follow [Contributing](CONTRIBUTING.md). |
 
 ## Development and license
 

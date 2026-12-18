@@ -1,4 +1,8 @@
-# Session Note 0.6.12
+# Session Note 0.6.13
+
+## Installation
+
+The README command checks out the release tag in a fresh temporary directory. The installer verifies its layout, uses the Codex Git marketplace to register the same tag, compares the two commits and checks the installed version and enabled state. The temporary checkout is never registered. Local development profiles retain their own source. The MCP launcher uses Bash to locate a Node.js 24+ runtime with SQLite on each start. Only the server writes to stdout during MCP sessions.
 
 ## Sidebar
 

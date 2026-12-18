@@ -2,35 +2,23 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
-## 安裝 v0.6.12
+## 安裝或更新 v0.6.13
 
-請先準備 Git、支援外掛的 Codex CLI、Node.js 24 以上，以及能透過 HTTPS 讀取此私人儲存庫的 GitHub 帳號。在 Mac 的終端機執行以下指令。
-
-```sh
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
-codex plugin add thread-notes@local-thread-notes
-```
-
-安裝後，執行 `codex plugin list --marketplace local-thread-notes --json`。確認 `version` 為 `0.6.12`，且 `installed` 和 `enabled` 都是 `true`，即可[開始使用](#第一次使用)。
-
-## 更新至 v0.6.12
-
-先儲存筆記並關閉面板。用 `codex plugin marketplace list --json` 確認 `local-thread-notes` 只供對話筆記使用。下列指令會先檢查版本標籤，再將來源切換到 GitHub，保留本機筆記。若要繼續使用開發用的本機目錄，請略過這段。
+在 Mac 的終端機貼上這一行。更新前，先儲存筆記並關閉面板。
 
 ```sh
-git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.12 >/dev/null &&
-codex plugin marketplace remove local-thread-notes &&
-codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
-codex plugin add thread-notes@local-thread-notes
+(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
 ```
 
-更新後，依照上方步驟確認版本，再重新開啟面板。若已移除舊來源但下載中斷，恢復連線後重跑安裝指令即可。
+看到 `Session Note 0.6.13 installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
+
+**私人測試版**需要 Git 能透過 HTTPS 讀取此儲存庫。指令會在暫存目錄下載並執行 [v0.6.13 安裝程式](scripts/install.sh)，結束時清除該暫存目錄。更新會保留筆記、歷史、勾選狀態和語言設定。
 
 ## 關於對話筆記
 
 在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
 
-**v0.6.12 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.13 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -39,8 +27,8 @@ codex plugin add thread-notes@local-thread-notes
 ## 系統需求
 
 - macOS 與 [ChatGPT 桌面版](https://chatgpt.com/download/) **26.928.20710 以上版本**，能使用本機 Codex 對話和右側外掛分頁。公司工作區可能限制本機外掛。
-- [Node.js 24 以上](https://nodejs.org/en/download)，須支援 SQLite，並讓桌面程式能執行 `node`。
-- 支援 `codex plugin` 指令的 [Codex CLI](https://learn.chatgpt.com/docs/cli/reference)及 Git。
+- 安裝與更新需要 Git。若 Mac 提示缺少開發者工具，請依提示安裝後重跑同一行指令。
+- 優先使用 ChatGPT 內附的 Codex 和 Node.js。若找不到相容版本，先更新 ChatGPT，或另外安裝支援外掛的 [Codex CLI](https://learn.chatgpt.com/docs/cli/reference) 和支援 SQLite 的 [Node.js 24 以上](https://nodejs.org/en/download)。
 
 目前支援 Mac 本機對話。Windows、網頁版、手機及純雲端對話尚未支援。已附編譯好的外掛，使用者不用跑 npm 或設定 API 金鑰。AI 整理需要網路、已登入的 ChatGPT 帳號及可用模型。
 
@@ -72,12 +60,14 @@ codex plugin add thread-notes@local-thread-notes
 
 ## 常見問題與移除
 
-- **找不到外掛**　確認是本機對話、工作區允許外掛，並用上面的查詢指令檢查版本和啟用狀態。必要時重新啟動 ChatGPT。
-- **無法啟動或載入模型**　檢查 `node -v`、登入狀態與 ChatGPT 安裝位置。外掛優先使用 `/Applications/ChatGPT.app` 裡的引擎，備用路徑為 `/opt/homebrew/bin/codex`。模型清單無法載入時仍可手動編輯。
-- **來源已註冊**　如果要改用目前的 GitHub 版本，請依照上方更新指令切換來源。
-- **解除安裝**　儲存並關閉筆記後執行第一行。第二行會取消註冊來源，若還有其他外掛使用該來源，請略過。解除安裝後，筆記仍保留在本機。
+- **下載失敗**　確認 Git 已登入有權限的 GitHub 帳號，能透過 HTTPS 存取私人儲存庫，再執行同一行指令。
+- **找不到外掛**　確認使用本機對話，工作區允許外掛。必要時重新啟動 ChatGPT。
+- **無法啟動或載入模型**　確認 ChatGPT 位於「應用程式」且已登入。模型清單無法載入時仍可手動編輯。
+- **來源衝突**　安裝程式不會覆蓋其他來源。若已從本機開發目錄安裝，請依[維護說明](CONTRIBUTING.md)更新。
+- **解除安裝**　先儲存並關閉筆記。下方第二行會移除外掛，第三行會取消註冊專用來源。若還有其他外掛使用該來源，請略過第三行。筆記仍保留在本機。
 
 ```sh
+export PATH="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin:$PATH"
 codex plugin remove thread-notes@local-thread-notes
 codex plugin marketplace remove local-thread-notes
 ```

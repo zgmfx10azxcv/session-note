@@ -27,7 +27,7 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- plugins/thread-notes
       - run: npm run check
-      - run: bash -n scripts/install.sh
+      - run: bash -n scripts/install.sh && bash -n plugins/thread-notes/run.sh && node --check scripts/install.mjs
       - run: npm test
       - name: Exercise the bundled panel with fictional chats
         run: |

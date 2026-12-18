@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.13 · macOS beta
+
+- Use the same tagged command to install, update and verify Session Note.
+- Detect the Codex CLI and SQLite-capable Node.js bundled with ChatGPT, with separate installations as fallbacks.
+- Protect unrelated marketplace registrations and try to restore the previous Git tag if an update fails.
+
 ## 0.6.12 · macOS beta
 
 - Align the checkbox, title, status and action icons with the editor columns.

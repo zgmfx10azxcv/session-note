@@ -3,8 +3,8 @@
   "mcpServers": {
     "thread-notes": {
       "type": "stdio",
-      "command": "node",
-      "args": ["${PLUGIN_ROOT}/server.cjs"],
+      "command": "/bin/bash",
+      "args": ["${PLUGIN_ROOT}/run.sh"],
       "cwd": "${PLUGIN_ROOT}"
     }
   }

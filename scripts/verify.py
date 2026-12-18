@@ -37,14 +37,14 @@ v = version("plugins/thread-notes/plugin.json")
 require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.json") == version("package-lock.json"), "Version mismatch")
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
-    ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/check.mjs",
+    ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/install.mjs", "scripts/check.mjs",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
     "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
     "docs/images/session-note.png", "docs/images/session-note-zh-TW.png", "docs/images/languages.png",
     "docs/images/preview.png",
 }
 runtime.update("plugins/thread-notes/" + path for path in (
-    "plugin.json", "mcp.json", "server.cjs", "panel.html", "assets/icon.svg",
+    "plugin.json", "mcp.json", "run.sh", "server.cjs", "panel.html", "assets/icon.svg",
     "THIRD-PARTY.txt", "skills/thread-notes/SKILL.md"))
 require(runtime <= tree.keys(), "Missing runtime or documentation file.")
 require(all(n in runtime for n in tree if n.startswith("plugins/")), "Review new plugin files before distribution.")
@@ -61,15 +61,11 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-repo = "zgmfx10azxcv/session-note"
-install = (f"codex plugin marketplace add {repo} --ref v{v} &&\n"
-           "codex plugin add thread-notes@local-thread-notes")
-update = (f"git ls-remote --exit-code https://github.com/{repo}.git refs/tags/v{v} >/dev/null &&\n"
-          "codex plugin marketplace remove local-thread-notes &&\n" + install)
+command = r'''(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b vVERSION https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)'''.replace("VERSION", v)
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
-    sections = re.split(r"^## ", doc, flags=re.M)[1:3]
-    blocks = [re.findall(r"```sh\n(.*?)\n```", section, re.S) for section in sections]
-    require(blocks == [[install], [update]], f"Check install and update commands at the top of {name}")
-    require(not re.search(r"\.zip\b|SHA256SUMS|scripts/install\.sh", doc, re.I), f"Obsolete installer in {name}")
+    section = re.split(r"^## ", doc, flags=re.M)[1]
+    blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
+    require(blocks == [command], f"Check the one-line install and update command in {name}")
+    require(not re.search(r"\.zip\b|SHA256SUMS", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

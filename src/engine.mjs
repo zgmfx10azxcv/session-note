@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process';
-import {existsSync} from 'node:fs';
+import {accessSync,constants} from 'node:fs';
 import {createInterface} from 'node:readline';
 import {setTimeout as later} from 'node:timers';
 
@@ -22,7 +22,9 @@ export async function withEngine(signal,timeout,run){
   for(const key of ['HOME','CODEX_HOME','PATH','LANG','LC_ALL','USER','LOGNAME','TMPDIR','SHELL']){
     if(process.env[key])env[key]=process.env[key];
   }
-  const cli=existsSync(desktop)?desktop:'/opt/homebrew/bin/codex';
+  const cli=[desktop,'/opt/homebrew/bin/codex','/usr/local/bin/codex'].find(file=>{
+    try{accessSync(file,constants.X_OK);return true}catch{return false}
+  })||'codex';
   const args=['app-server','--stdio','-c','analytics.enabled=false','-c','web_search="disabled"'];
   for(const feature of ['apps','plugins','hooks','memories','shell_tool','multi_agent_v2'])args.push('--disable',feature);
   const child=spawn(cli,args,{env,stdio:['pipe','pipe','ignore'],cwd:'/'});
@@ -89,7 +91,7 @@ export async function withEngine(signal,timeout,run){
   }
   try{
     return await Promise.race([interrupted,(async()=>{
-      await call('initialize',{clientInfo:{name:'local_thread_notes',version:'0.6.12'},capabilities:{experimentalApi:true}});
+      await call('initialize',{clientInfo:{name:'local_thread_notes',version:'0.6.13'},capabilities:{experimentalApi:true}});
       send({method:'initialized'});
       return run({call,complete});
     })()]);

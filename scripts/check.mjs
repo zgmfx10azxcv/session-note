@@ -22,8 +22,9 @@ assert(read(dir+'panel.html').includes(plugin.version));
 assert(read(dir+'server.cjs').includes(plugin.version));
 assert.equal(plugin.extensions['com.openai'].interface.displayName,'Session Note');
 assert.deepEqual(json(dir+'mcp.json').mcpServers,{
-  'thread-notes':{type:'stdio',command:'node',args:['${PLUGIN_ROOT}/server.cjs'],cwd:'${PLUGIN_ROOT}'}
+  'thread-notes':{type:'stdio',command:'/bin/bash',args:['${PLUGIN_ROOT}/run.sh'],cwd:'${PLUGIN_ROOT}'}
 });
+assert.match(read(dir+'run.sh'),/server\.cjs/);
 assert.match(read(dir+'skills/thread-notes/SKILL.md'),/^name: thread-notes$/m);
 assert.match(read(dir+'assets/icon.svg'),/<svg/);
 assert.match(read(dir+'panel.html'),/<title>Session Note<\/title>/);

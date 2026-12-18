@@ -262,16 +262,27 @@ class Panel(unittest.TestCase):
         expect(self.loc("modelMessage")).to_contain_text("請登入")
         expect(self.loc("reloadModels")).to_be_visible()
 
+    def refresh_title(self):
+        # During the initial background read the button can become disabled
+        # between Playwright's pointerdown and click. Check and click in one turn.
+        expect(self.loc("refresh")).to_be_visible()
+        self.f.wait_for_function("""() => {
+            const button = document.querySelector('#refresh');
+            if (!button || button.disabled) return false;
+            button.click();
+            return true;
+        }""", timeout=5000)
+
     def test_title_preview_and_restore(self):
         self.update(goal="Plan")
         self.open()
         expect(self.loc("chatName")).to_have_text("[接續 Session Note 專案]")
         self.title = "A <b> & B"
-        self.loc("refresh").click()
+        self.refresh_title()
         expect(self.loc("chatName")).to_have_text("[A <b> & B]")
         self.assertEqual(self.loc("chatName").locator("b").count(), 0)
         self.title = ""
-        self.loc("refresh").click()
+        self.refresh_title()
         expect(self.loc("chatName")).to_be_hidden()
         expect(self.f.get_by_role("heading", level=1)).to_have_accessible_name("對話筆記")
         self.loc("summarize").click()

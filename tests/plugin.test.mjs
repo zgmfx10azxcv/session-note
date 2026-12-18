@@ -12,9 +12,12 @@ import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 const base=join(dirname(fileURLToPath(import.meta.url)),'../plugins/thread-notes');
 const temp=()=>mkdtempSync(join(tmpdir(),'thread-notes-check-'));
-async function start(dir,locale="en-US"){
+async function start(dir,locale="en-US",launcher=false){
  const notices=[];
- const child=spawn(process.execPath,[join(base,'server.cjs')],{stdio:['pipe','pipe','inherit'],env:{...process.env,THREAD_NOTES_TEST_DIR:dir}});
+ const manifest=JSON.parse(readFileSync(join(base,'mcp.json'))).mcpServers['thread-notes'];
+ const command=launcher?manifest.command:process.execPath;
+ const args=launcher?manifest.args.map(arg=>arg.replace('${PLUGIN_ROOT}',base)):[join(base,'server.cjs')];
+ const child=spawn(command,args,{stdio:['pipe','pipe','inherit'],env:{...process.env,THREAD_NOTES_TEST_DIR:dir}});
  const lines=createInterface({input:child.stdout})[Symbol.asyncIterator]();
  let id=0;
  async function call(method,params){
@@ -33,6 +36,13 @@ async function start(dir,locale="en-US"){
  const close=async()=>{const exit=once(child,'exit');child.stdin.end();const [code]=await exit;assert.equal(code,0)};
  return {call,invoke,close,notices};
 }
+
+test('MCP manifest launches the server with a clean JSON-RPC stream',async()=>{
+ const s=await start(temp(),'en-US',true);
+ try{
+  assert((await s.call('tools/list',{})).tools.some(t=>t.name==='open_thread_notes'));
+ }finally{await s.close()}
+});
 
 test('面板入口只在對話中顯示，標記與 HTML 完整',async()=>{
  const s=await start(temp());
