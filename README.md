@@ -4,12 +4,14 @@
 
 ## Install v0.6.12
 
-Run in Terminal on your Mac. You need Git, Codex CLI with plugin support, Node.js 24+ and authenticated HTTPS access to this private GitHub repository. If you already have Session Note, skip to the update below.
+You need Git, Codex CLI with plugin support, Node.js 24+ and authenticated HTTPS access to this private GitHub repository. Run these commands in Terminal on your Mac.
 
 ```sh
 codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
+
+Run `codex plugin list --marketplace local-thread-notes --json` to verify the installation. Once `version` is `0.6.12` and both `installed` and `enabled` are `true`, [open your first note](#try-it-in-one-minute).
 
 ## Update to v0.6.12
 
@@ -22,7 +24,7 @@ codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-After either step, run `codex plugin list --marketplace local-thread-notes --json`. Check that `version` is `0.6.12` and both `installed` and `enabled` are `true`. Reopen the panel. If the download fails after the old source was removed, reconnect and rerun the install commands.
+After updating, verify the version as described above and reopen the panel. If the download fails after the old source was removed, reconnect and rerun the install commands.
 
 ## About Session Note
 

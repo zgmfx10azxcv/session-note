@@ -4,16 +4,18 @@
 
 ## 安裝 v0.6.12
 
-在 Mac 的終端機執行。需要 Git、支援外掛的 Codex CLI、Node.js 24 以上，以及能透過 HTTPS 讀取此私人儲存庫的 GitHub 帳號。已有舊版請直接看下一段。
+請先準備 Git、支援外掛的 Codex CLI、Node.js 24 以上，以及能透過 HTTPS 讀取此私人儲存庫的 GitHub 帳號。在 Mac 的終端機執行以下指令。
 
 ```sh
 codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
+安裝後，執行 `codex plugin list --marketplace local-thread-notes --json`。確認 `version` 為 `0.6.12`，且 `installed` 和 `enabled` 都是 `true`，即可[開始使用](#第一次使用)。
+
 ## 更新至 v0.6.12
 
-先儲存筆記並關閉面板。用 `codex plugin marketplace list --json` 確認 `local-thread-notes` 只供對話筆記使用。下列指令會先檢查新版標籤，再將舊版來源切換到 GitHub，保留本機筆記。若要繼續使用開發用的本機目錄，請略過這段。
+先儲存筆記並關閉面板。用 `codex plugin marketplace list --json` 確認 `local-thread-notes` 只供對話筆記使用。下列指令會先檢查版本標籤，再將來源切換到 GitHub，保留本機筆記。若要繼續使用開發用的本機目錄，請略過這段。
 
 ```sh
 git ls-remote --exit-code https://github.com/zgmfx10azxcv/session-note.git refs/tags/v0.6.12 >/dev/null &&
@@ -22,7 +24,7 @@ codex plugin marketplace add zgmfx10azxcv/session-note --ref v0.6.12 &&
 codex plugin add thread-notes@local-thread-notes
 ```
 
-安裝或更新後，執行 `codex plugin list --marketplace local-thread-notes --json`，確認 `version` 為 `0.6.12`，且 `installed` 和 `enabled` 都是 `true`。重新開啟面板。若已移除舊來源但下載中斷，恢復連線後重跑安裝指令即可。
+更新後，依照上方步驟確認版本，再重新開啟面板。若已移除舊來源但下載中斷，恢復連線後重跑安裝指令即可。
 
 ## 關於對話筆記
 
