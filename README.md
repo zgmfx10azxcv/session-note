@@ -2,28 +2,19 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-## Install or update v0.6.13
+## Install or update
 
-Paste this line into Terminal on your Mac. Before updating, save your notes and close the panel.
-
-```sh
-(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
-```
-
-When you see `Session Note 0.6.13 installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
-
-**Private beta** requires Git with HTTPS access to this repository. The command downloads and runs the [v0.6.13 installer](scripts/install.sh) in a temporary folder and removes that folder on exit. Updates preserve notes, history, checkboxes and language settings.
-
-<details>
-<summary>Using different accounts for Git and GitHub CLI?</summary>
-
-If the account with access is signed in to GitHub CLI, use this line instead. It uses that account for this installation or update only and leaves your global Git settings unchanged.
+Paste this line into Terminal on your Mac. Use the same line for future updates. Save your notes and close the panel before updating.
 
 ```sh
-(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=v0.6.13' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")
+gh repo read-file scripts/github.sh -R zgmfx10azxcv/session-note | bash
 ```
 
-</details>
+**Private beta** requires Git and [GitHub CLI](https://cli.github.com/). Sign in to `gh` with an account that can read this repository.
+
+The command runs the [installer](scripts/github.sh) from `main` to install the latest version selected for distribution. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+
+Updates preserve notes, history, checkboxes and language settings.
 
 ## About Session Note
 
@@ -38,7 +29,7 @@ If the account with access is signed in to GitHub CLI, use this line instead. It
 ## What you need
 
 - macOS with [ChatGPT for Mac](https://chatgpt.com/download/) **26.928.20710 or later** and access to local Codex chats, plugins and the right sidebar. Workspace policy may restrict local tools.
-- Git for installation and updates. If macOS prompts you to install the command line tools, finish that step and rerun the same command.
+- Git and a version of GitHub CLI that supports [`gh repo read-file`](https://cli.github.com/manual/gh_repo_read-file) for installation and updates. If macOS prompts you to install the command line tools, finish that step and rerun the same command.
 - Session Note tries the Codex and Node.js runtimes bundled with ChatGPT first. If either is unavailable, update ChatGPT or install the missing tool separately. Use [Codex CLI](https://learn.chatgpt.com/docs/cli/reference) with plugin support and [Node.js 24+](https://nodejs.org/en/download) with SQLite.
 
 This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats are outside the supported setup. Prebuilt files are included. No npm install or API key is needed to use the plugin. AI summaries require a signed-in ChatGPT account, an available model and internet access.
@@ -79,7 +70,7 @@ Uninstalling leaves your notes on disk.
 
 | Symptom | Check |
 | --- | --- |
-| Download failed | Check Git credentials and HTTPS access to the private repository, then rerun the command. |
+| Download failed | Run `gh auth status` and check that the active account can read this private repository. If `read-file` is missing, update GitHub CLI. |
 | Missing card | Check the local chat and workspace policy. Restart the app. |
 | Server cannot start | Update ChatGPT in /Applications or install Node.js 24+ with SQLite. |
 | Missing title or models | The plugin looks for the engine inside `/Applications/ChatGPT.app` or at `/opt/homebrew/bin/codex`. Check sign-in, then refresh. Manual notes work when model discovery fails. |

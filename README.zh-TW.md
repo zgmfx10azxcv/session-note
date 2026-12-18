@@ -2,28 +2,19 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
-## 安裝或更新 v0.6.13
+## 安裝或更新
 
-在 Mac 的終端機貼上這一行。更新前，先儲存筆記並關閉面板。
-
-```sh
-(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
-```
-
-看到 `Session Note 0.6.13 installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
-
-**私人測試版**需要 Git 能透過 HTTPS 讀取此儲存庫。指令會在暫存目錄下載並執行 [v0.6.13 安裝程式](scripts/install.sh)，結束時清除該暫存目錄。更新會保留筆記、歷史、勾選狀態和語言設定。
-
-<details>
-<summary>Git 與 GitHub CLI 登入不同帳號？</summary>
-
-若有權限的帳號已登入 GitHub CLI，改用下列這一行即可安裝或更新。這個方式只在執行期間使用該帳號，不會修改全域 Git 設定。
+在 Mac 的終端機貼上這一行。日後更新也用同一行，執行前請先儲存筆記並關閉面板。
 
 ```sh
-(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=v0.6.13' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")
+gh repo read-file scripts/github.sh -R zgmfx10azxcv/session-note | bash
 ```
 
-</details>
+**私人測試版**需要 Git 和 [GitHub CLI](https://cli.github.com/)。請用有權限讀取此儲存庫的帳號登入 `gh`。
+
+指令會從 `main` 讀取並執行[安裝腳本](scripts/github.sh)，安裝目前指定的最新版。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
+
+更新會保留筆記、歷史、勾選狀態和語言設定。
 
 ## 關於對話筆記
 
@@ -38,7 +29,7 @@
 ## 系統需求
 
 - macOS 與 [ChatGPT 桌面版](https://chatgpt.com/download/) **26.928.20710 以上版本**，能使用本機 Codex 對話和右側外掛分頁。公司工作區可能限制本機外掛。
-- 安裝與更新需要 Git。若 Mac 提示缺少開發者工具，請依提示安裝後重跑同一行指令。
+- 安裝與更新需要 Git，以及支援 [`gh repo read-file`](https://cli.github.com/manual/gh_repo_read-file) 的 GitHub CLI。若 Mac 提示缺少開發者工具，請依提示安裝後重跑同一行指令。
 - 優先使用 ChatGPT 內附的 Codex 和 Node.js。若找不到相容版本，先更新 ChatGPT，或另外安裝支援外掛的 [Codex CLI](https://learn.chatgpt.com/docs/cli/reference) 和支援 SQLite 的 [Node.js 24 以上](https://nodejs.org/en/download)。
 
 目前支援 Mac 本機對話。Windows、網頁版、手機及純雲端對話尚未支援。已附編譯好的外掛，使用者不用跑 npm 或設定 API 金鑰。AI 整理需要網路、已登入的 ChatGPT 帳號及可用模型。
@@ -71,7 +62,7 @@
 
 ## 常見問題與移除
 
-- **下載失敗**　確認 Git 已登入有權限的 GitHub 帳號，能透過 HTTPS 存取私人儲存庫，再執行同一行指令。
+- **下載失敗**　用 `gh auth status` 查看登入帳號，再確認該帳號有權讀取此私人儲存庫。若找不到 `read-file` 指令，請更新 GitHub CLI。
 - **找不到外掛**　確認使用本機對話，工作區允許外掛。必要時重新啟動 ChatGPT。
 - **無法啟動或載入模型**　確認 ChatGPT 位於「應用程式」且已登入。模型清單無法載入時仍可手動編輯。
 - **來源衝突**　安裝程式不會覆蓋其他來源。若已從本機開發目錄安裝，請依[維護說明](CONTRIBUTING.md)更新。

@@ -61,13 +61,12 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = r'''(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b vVERSION https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)'''.replace("VERSION", v)
-github_cli = r'''(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=vVERSION' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")'''.replace("VERSION", v)
+command = "gh repo read-file scripts/github.sh -R zgmfx10azxcv/session-note | bash"
 require(f"tag=v{v}\n" in tree["scripts/github.sh"].decode(), "GitHub CLI bootstrap tag mismatch")
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
     section = re.split(r"^## ", doc, flags=re.M)[1]
     blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
-    require(blocks == [command, github_cli], f"Check the one-line install and update command in {name}")
+    require(blocks == [command], f"Check the one-line install and update command in {name}")
     require(not re.search(r"\.zip\b|SHA256SUMS", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")
