@@ -7,12 +7,23 @@
 Paste this line into Terminal on your Mac. Before updating, save your notes and close the panel.
 
 ```sh
-(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
+(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
 ```
 
 When you see `Session Note 0.6.13 installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
 
 **Private beta** requires Git with HTTPS access to this repository. The command downloads and runs the [v0.6.13 installer](scripts/install.sh) in a temporary folder and removes that folder on exit. Updates preserve notes, history, checkboxes and language settings.
+
+<details>
+<summary>Using different accounts for Git and GitHub CLI?</summary>
+
+If the account with access is signed in to GitHub CLI, use this line instead. It uses that account for this installation or update only and leaves your global Git settings unchanged.
+
+```sh
+(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=v0.6.13' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")
+```
+
+</details>
 
 ## About Session Note
 

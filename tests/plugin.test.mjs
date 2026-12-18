@@ -15,6 +15,8 @@ const temp=()=>mkdtempSync(join(tmpdir(),'thread-notes-check-'));
 async function start(dir,locale="en-US",launcher=false){
  const notices=[];
  const manifest=JSON.parse(readFileSync(join(base,'mcp.json'))).mcpServers['thread-notes'];
+ // The desktop plugin loader rejects absolute stdio commands even if spawn accepts them.
+ if(launcher)assert.match(manifest.command,/^[A-Za-z0-9_-]+$/);
  const command=launcher?manifest.command:process.execPath;
  const args=launcher?manifest.args.map(arg=>arg.replace('${PLUGIN_ROOT}',base)):[join(base,'server.cjs')];
  const child=spawn(command,args,{stdio:['pipe','pipe','inherit'],env:{...process.env,THREAD_NOTES_TEST_DIR:dir}});

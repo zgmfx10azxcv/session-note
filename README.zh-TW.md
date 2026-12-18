@@ -7,12 +7,23 @@
 在 Mac 的終端機貼上這一行。更新前，先儲存筆記並關閉面板。
 
 ```sh
-(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
+(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b v0.6.13 https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)
 ```
 
 看到 `Session Note 0.6.13 installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
 
 **私人測試版**需要 Git 能透過 HTTPS 讀取此儲存庫。指令會在暫存目錄下載並執行 [v0.6.13 安裝程式](scripts/install.sh)，結束時清除該暫存目錄。更新會保留筆記、歷史、勾選狀態和語言設定。
+
+<details>
+<summary>Git 與 GitHub CLI 登入不同帳號？</summary>
+
+若有權限的帳號已登入 GitHub CLI，改用下列這一行即可安裝或更新。這個方式只在執行期間使用該帳號，不會修改全域 Git 設定。
+
+```sh
+(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=v0.6.13' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")
+```
+
+</details>
 
 ## 關於對話筆記
 

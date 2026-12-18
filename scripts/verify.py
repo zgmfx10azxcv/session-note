@@ -37,7 +37,7 @@ v = version("plugins/thread-notes/plugin.json")
 require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.json") == version("package-lock.json"), "Version mismatch")
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
-    ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/install.mjs", "scripts/check.mjs",
+    ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
     "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
     "docs/images/session-note.png", "docs/images/session-note-zh-TW.png", "docs/images/languages.png",
@@ -61,11 +61,13 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = r'''(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git clone -q --depth 1 -b vVERSION https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)'''.replace("VERSION", v)
+command = r'''(d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; git -c advice.detachedHead=false clone -q --depth 1 -b vVERSION https://github.com/zgmfx10azxcv/session-note.git "$d" && bash "$d/scripts/install.sh" --github)'''.replace("VERSION", v)
+github_cli = r'''(s=$(gh api 'repos/zgmfx10azxcv/session-note/contents/scripts/github.sh?ref=vVERSION' -H 'Accept: application/vnd.github.raw+json') && bash -c "$s")'''.replace("VERSION", v)
+require(f"tag=v{v}\n" in tree["scripts/github.sh"].decode(), "GitHub CLI bootstrap tag mismatch")
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
     section = re.split(r"^## ", doc, flags=re.M)[1]
     blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
-    require(blocks == [command], f"Check the one-line install and update command in {name}")
+    require(blocks == [command, github_cli], f"Check the one-line install and update command in {name}")
     require(not re.search(r"\.zip\b|SHA256SUMS", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")
