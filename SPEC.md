@@ -1,8 +1,8 @@
-# Session Note 0.6.14
+# Session Note 0.6.15
 
 ## Installation
 
-Both READMEs download the private main archive over HTTPS using macOS curl. The token is read by curl at the terminal. The subshell removes the temporary directory on exit. Treat main as executable code. The checksums shipped in the same archive detect inconsistent builds and copies, not a compromised source.
+Both READMEs use the same GitHub Raw URL on main. In private mode, curl prompts for the token once for the root install.sh and again for the GitHub API archive. Only curl handles the credentials. The public mode uses the GitHub branch archive without authentication. The script downloads the complete archive before extraction and invokes scripts/install.sh --managed from that copy. The subshell removes the temporary directory on exit. Treat main as executable code. Checksums in the archive detect inconsistent builds and copies. They cannot protect against a compromised source.
 
 The managed installer requires ChatGPT in /Applications with its own Codex CLI and Node.js 24+ with SQLite. It verifies the build and stages only the runtime files in the user's Library/Application Support/Session Note directory. A per-directory lock prevents concurrent updates. The local marketplace always points to its persistent marketplace subdirectory. Check the installed version and enabled state before discarding the backup. On failure, attempt local recovery, including when switching from this repository's previous Git source. A development checkout or unrelated source is left alone. The MCP launcher prefers bundled Node.js on each start. Only the server writes to stdout during MCP sessions.
 

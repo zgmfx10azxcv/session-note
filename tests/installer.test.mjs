@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+import {readdirSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -123,4 +124,65 @@ test('do not replace a newer version', t => {
   assert.throws(() => install({version:'0.0.1'}),/downgrade/);
   assert.equal(client.enabled,version);
   assert.deepEqual(checksums(dest),checksums(root));
+});
+
+// Exercise both downloads without real credentials, network access or a Codex profile.
+function bootstrap(t) {
+  const {temp} = setup(t);
+  const work = join(temp,'temp folder');
+  mkdirSync(work);
+  mkdirSync(join(temp,'snapshot/scripts'),{recursive:true});
+  const marker = join(temp,'managed');
+  writeFileSync(join(temp,'snapshot/scripts/install.sh'),[
+    'set -eu',
+    'test "$1" = --managed',
+    'printf installed > "$MARKER"'
+  ].join('\n'));
+  const tar = spawnSync('tar',['-czf','fixture.tar.gz','snapshot'],{cwd:temp});
+  assert.equal(tar.status,0);
+  writeFileSync(join(temp,'curl'),`#!/bin/bash
+set -eu
+case "$*" in
+  '-qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh')
+    if [[ "$FAIL" == raw ]]; then exit 22; fi
+    if [[ "$FAIL" == partial ]]; then head -n 10 install.sh; exit 18; fi
+    cat install.sh ;;
+  "-qfsSL --proto =https -u github https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main -o "*)
+    test "$MODE" = private
+    cp "$ARCHIVE" "$8"
+    if [[ "$FAIL" == archive ]]; then exit 18; fi
+    if [[ "$FAIL" == corrupt ]]; then echo bad > "$8"; fi ;;
+  "-qfsSL --proto =https https://github.com/zgmfx10azxcv/session-note/archive/refs/heads/main.tar.gz -o "*)
+    test "$MODE" = public
+    cp "$ARCHIVE" "$6" ;;
+  *) exit 40 ;;
+esac
+`,{mode:0o700});
+  const readme = readFileSync(join(root,'README.md'),'utf8');
+  const command = readme.match(/^```sh\n([^\n]+)/m)[1];
+  return (shell,fail='',mode='private') => {
+    const result = spawnSync(shell,['-f','-c',mode === 'private' ? command : 'bash install.sh'],{
+      cwd:root,encoding:'utf8',
+      env:{PATH:temp+':/usr/bin:/bin', HOME:temp, TMPDIR:work, MODE:mode, FAIL:fail,
+        MARKER:marker,ARCHIVE:join(temp,'fixture.tar.gz')}
+    });
+    assert.ifError(result.error);
+    assert.deepEqual(readdirSync(work),[]);
+    assert.equal(existsSync(marker),!fail,result.stderr);
+    if (fail) assert.notEqual(result.status,0);
+    else assert.equal(result.status,0,result.stderr);
+  };
+}
+
+for (const shell of ['zsh','bash']) {
+  test('private GitHub Raw command runs the managed installer in '+shell,t => {
+    bootstrap(t)(shell);
+  });
+}
+test('raw or archive download failures never run the managed installer',t => {
+  const run = bootstrap(t);
+  for (const reason of ['raw','partial','archive','corrupt']) run('zsh',reason);
+});
+test('public bootstrap does not request authentication',t => {
+  bootstrap(t)('bash','','public');
 });

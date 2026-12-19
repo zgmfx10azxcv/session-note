@@ -45,4 +45,6 @@ Run `python3 scripts/verify.py` after staging new or removed files. It checks tr
 
 For local development only, run `bash scripts/install.sh --check` from a persistent checkout. Run `bash scripts/install.sh` to register or refresh that checkout in a development profile after rebuilding. The curl command runs `--managed` using the bundled tools. Keep the two profiles separate. The build regenerates `scripts/runtime-sha256.json`. Commit it with the plugin files.
 
+The private README command fetches the root `install.sh` from GitHub Raw and passes `private` to Bash. Test both token prompts with an isolated HOME and CODEX_HOME. Keep credentials out of logs, files and command arguments. For a future public release, test the no-argument entry point without credentials, then update both READMEs, `scripts/github.sh` and `scripts/verify.py` together.
+
 This project has no automatic publishing job. The verification workflow runs only on pushes, pull requests and manual dispatch. Before a public release, confirm repository ownership, enable private vulnerability reporting, review dependency notices and verify the README command against the intended release commit on main. The release body is in [RELEASE.md](RELEASE.md).

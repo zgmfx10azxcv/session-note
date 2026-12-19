@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.15 · macOS beta
+
+- Shorten the shared install and update command with a GitHub Raw script at the repository root.
+- Use separate hidden curl prompts for the private script and archive downloads. No token is written to disk by the installer.
+- Download the archive completely before extracting it. Reuse the existing managed installer and its recovery checks.
+
 ## 0.6.14 · macOS beta
 
 - Install and update from main with one curl command. The private download prompts for a GitHub token.

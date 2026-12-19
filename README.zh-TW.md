@@ -4,15 +4,17 @@
 
 ## 安裝或更新
 
-在 Mac 的終端機貼上這一行。日後更新也用同一行，執行前請先儲存筆記並關閉面板。
+在 Mac 終端機貼上這一行。安裝和更新都用同一行。更新前請儲存筆記並關閉面板。
 
 ```sh
-(set -o pipefail; d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; curl -qfsSLu github --proto '=https' https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main | tar xz -C "$d" --strip-components 1 && bash "$d/scripts/install.sh" --managed)
+(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)
 ```
 
-**私人測試版**　每次出現 `Enter host password` 時，貼上 [GitHub 個人存取權杖](https://github.com/settings/personal-access-tokens/new)並按 Return。建議只授權此儲存庫的 `Contents: Read-only`。輸入時畫面不會顯示字元。請勿輸入帳號密碼或把權杖寫進指令。
+**私人測試版會提示兩次。** 看到 `Enter host password` 時，貼上同一個 [GitHub 個人存取權杖](https://github.com/settings/personal-access-tokens/new)並按 Return。第一次用於下載 GitHub Raw 安裝腳本，第二次用於下載外掛。輸入時畫面不會顯示字元。
 
-這行指令會下載並執行此儲存庫 `main` 的[安裝腳本](scripts/install.sh)，請先確認信任來源。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
+建議只授權此儲存庫的 `Contents: Read-only`。請勿輸入 GitHub 帳號密碼，也不要把權杖寫進指令。
+
+指令會執行 `main` 的[安裝腳本](install.sh)，請先確認信任來源。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
 
 更新會保留筆記、歷史、勾選狀態和語言設定。
 
@@ -20,7 +22,7 @@
 
 在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
 
-**v0.6.14 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.15 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 

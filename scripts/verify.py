@@ -37,7 +37,7 @@ v = version("plugins/thread-notes/plugin.json")
 require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.json") == version("package-lock.json"), "Version mismatch")
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
-    ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
+    ".agents/plugins/marketplace.json", "install.sh", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
     "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
     "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
@@ -62,9 +62,9 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = tree["scripts/github.sh"].decode().splitlines()[-1]
-require("curl -qfsSLu github --proto '=https' https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main" in command
-        and "pipefail" in command and "--managed" in command, "Check private curl bootstrap")
+command = "(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)"
+require(tree["scripts/github.sh"].decode().splitlines()[-1] == command, "GitHub Raw command mismatch")
+subprocess.run(["bash", "-n", "install.sh"], cwd=ROOT, check=True)
 for shell in ("bash", "zsh"):
     subprocess.run([shell, "-n", "-c", command], check=True)
 for name in ("README.md", "README.zh-TW.md"):

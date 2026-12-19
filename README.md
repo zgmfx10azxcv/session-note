@@ -7,12 +7,14 @@
 Paste this line into Terminal on your Mac. Use the same line for future updates. Save your notes and close the panel before updating.
 
 ```sh
-(set -o pipefail; d=$(mktemp -d) || exit 1; trap 'rm -rf -- "$d"' EXIT; curl -qfsSLu github --proto '=https' https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main | tar xz -C "$d" --strip-components 1 && bash "$d/scripts/install.sh" --managed)
+(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)
 ```
 
-**Private beta** · At each `Enter host password` prompt, paste a [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. Limit access to this repository with `Contents: Read-only`. Input stays hidden. Never type your account password or put the token in the command.
+**The private beta prompts twice.** At both `Enter host password` prompts, paste the same [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. The first download fetches the installer from GitHub Raw. The second fetches the plugin. Input stays hidden.
 
-This downloads and runs the [installer](scripts/install.sh) from `main`. Run it only if you trust this repository. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+Limit access to this repository with `Contents: Read-only`. Never enter your GitHub account password or put the token in the command.
+
+This downloads and runs the [installer](install.sh) from `main`. Run it only if you trust this repository. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
 
 Updates preserve notes, history, checkboxes and language settings.
 
@@ -20,7 +22,7 @@ Updates preserve notes, history, checkboxes and language settings.
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.14 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.15 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
