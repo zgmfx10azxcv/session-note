@@ -1,10 +1,9 @@
-import {copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
-  realpathSync, renameSync, rmSync, rmdirSync, writeFileSync} from 'node:fs';
+import {copyFileSync, lstatSync, mkdirSync, readFileSync,
+  realpathSync, renameSync, writeFileSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {checksums, files} from './runtime.mjs';
-
-const marker = '.session-note-managed';
+import {withTransaction, marker, isManaged, snapshot} from './transaction.mjs';
 const legacy = 'https://github.com/zgmfx10azxcv/session-note.git';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const conflict = () => { throw new Error('Another source owns local-thread-notes. Its registration was left unchanged. See README.'); };
@@ -33,17 +32,13 @@ function stage(src, dest, expected, names = files) {
 // needs neither the network nor Git. Never touch the separate ThreadNotes database.
 export function installManaged({root, base, version, client}) {
   const dest = join(base,'marketplace');
-  const lock = join(base,'.install-lock');
   mkdirSync(base, {recursive:true, mode:0o700});
   if (!lstatSync(base).isDirectory() || lstatSync(base).uid !== process.getuid()) conflict();
-  mkdirSync(lock, {mode:0o700});
-  try {
+  return withTransaction({base,dest,client,identity}, ({work,save,retain}) => {
     const previous = client.source();
     const migration = previous?.marketplaceSource.sourceType === 'git';
     const present = lstatSync(dest,{throwIfNoEntry:false});
-    if (present && (!present.isDirectory() ||
-        !lstatSync(join(dest,marker), {throwIfNoEntry:false})?.isFile() ||
-        readFileSync(join(dest,marker),'utf8') !== 'thread-notes\n')) conflict();
+    if (present && !isManaged(dest)) conflict();
     if (migration) {
       if (previous.marketplaceSource.source !== legacy || present) conflict();
     } else if (previous && (previous.marketplaceSource.sourceType !== 'local' ||
@@ -53,16 +48,14 @@ export function installManaged({root, base, version, client}) {
       throw new Error('A newer version is already installed. Refusing to downgrade.');
     const expected = json(join(root,'scripts/runtime-sha256.json'));
     const wasEnabled = previous && client.installed()?.enabled;
-    const work = mkdtempSync(join(base,'.update-'));
+    const before = prior ? snapshot(prior) : null;
     const next = join(work,'next'), backup = join(work,'previous');
-    let removed = false, moved = false, added = false, activated = false, keep = false;
+    let removed = false, moved = false, added = false, activated = false;
     try {
       stage(root, next, expected);
+      if (migration) stage(prior,backup,before,Object.keys(before));
+      save({before,after:expected,registered:!!previous,enabled:!!wasEnabled,git:migration});
       if (migration) {
-        // Releases up to 0.6.12 launched the server directly.
-        const names = files.filter(name => name !== 'plugins/thread-notes/run.sh' ||
-          lstatSync(join(prior,name), {throwIfNoEntry:false}));
-        stage(prior, backup, checksums(prior,names), names);
         client.removeSource();
         removed = true;
       } else if (present) {
@@ -91,14 +84,10 @@ export function installManaged({root, base, version, client}) {
           if (wasEnabled) client.enable(identity(dest));
         }
       } catch (rollback) {
-        keep = true;
+        retain();
         throw new Error(error.message + ' Recovery failed: ' + rollback.message + ' Retained ' + work);
       }
       throw error;
-    } finally {
-      if (!keep) rmSync(work,{recursive:true,force:true});
     }
-  } finally {
-    rmdirSync(lock);
-  }
+  });
 }

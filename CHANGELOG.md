@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.16 · macOS beta
+
+- Install a tested version from the stable GitHub Raw URL. Check the pinned tag's installer and manifest before running downloaded code.
+- Keep download failures visible in both public and private commands. Retry interrupted installs using an OS lock and a recovery journal.
+- Refresh MCP Ext Apps to 2.1.0, Playwright to 1.66.0, checkout to 7.0.1 and setup-node to 7.2.0. Rebuild runtime files and notices.
+- Document tested desktop versions, troubleshooting and release checks in English and Traditional Chinese.
+
 ## 0.6.15 · macOS beta
 
 - Shorten the shared install and update command with a GitHub Raw script at the repository root.

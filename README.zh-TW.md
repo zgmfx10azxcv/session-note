@@ -1,4 +1,4 @@
-# 對話筆記 Session Note
+# 對話筆記 Session Note  [![v0.6.16](docs/images/version.svg)](CHANGELOG.md)
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
@@ -7,22 +7,33 @@
 在 Mac 終端機貼上這一行。安裝和更新都用同一行。更新前請儲存筆記並關閉面板。
 
 ```sh
-(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)
+(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)
 ```
 
 **私人測試版會提示兩次。** 看到 `Enter host password` 時，貼上同一個 [GitHub 個人存取權杖](https://github.com/settings/personal-access-tokens/new)並按 Return。第一次用於下載 GitHub Raw 安裝腳本，第二次用於下載外掛。輸入時畫面不會顯示字元。
 
 建議只授權此儲存庫的 `Contents: Read-only`。請勿輸入 GitHub 帳號密碼，也不要把權杖寫進指令。
 
-指令會執行 `main` 的[安裝腳本](install.sh)，請先確認信任來源。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
+請先確認信任此專案。指令會執行 `stable` 的[安裝腳本](install.sh)，下載通過測試的版本並核對檔案。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
 
 更新會保留筆記、歷史、勾選狀態和語言設定。
+
+<details>
+<summary>公開後使用的免登入指令（目前尚未開放）</summary>
+
+儲存庫公開後，安裝與更新都可用下方指令，不需要 GitHub 帳號或權杖。私人期間會收到 404。
+
+```sh
+(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)
+```
+
+</details>
 
 ## 關於對話筆記
 
 在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
 
-**v0.6.15 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.16 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -30,9 +41,9 @@
 
 ## 系統需求
 
-- macOS 與 [ChatGPT 桌面版](https://chatgpt.com/download/) **26.928.20710 以上版本**，能使用本機 Codex 對話和右側外掛分頁。公司工作區可能限制本機外掛。
-- 使用 macOS 內建的 curl、tar 和 Bash，**免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI**。私人下載需要有此儲存庫讀取權限的 GitHub 帳號。
-- 請將 ChatGPT 放在「應用程式」目錄（`/Applications/ChatGPT.app`）。安裝程式會使用 App 內附的 Codex CLI 和支援 SQLite 的 Node.js 24 以上版本。缺少時請更新 ChatGPT。
+- 請將 [ChatGPT 桌面版](https://chatgpt.com/download/) 放在 `/Applications/ChatGPT.app`，確認能使用本機 Codex 對話與右側外掛。公司工作區可能限制此功能。
+- 使用 macOS 內建工具與 ChatGPT 內附的 Codex CLI、支援 SQLite 的 Node.js 24 以上版本。**免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。**
+- 本機驗證環境為 Apple 矽晶片、macOS 27.3、ChatGPT 26.1215.41732。自動化測試另涵蓋 macOS 15 與 GitHub 最新 macOS 執行環境的 Node.js 24、26。其他桌面版組合未逐一驗證。
 
 目前支援 Mac 本機對話。Windows、網頁版、手機及純雲端對話尚未支援。已附編譯好的外掛，使用者不用跑 npm 或設定 API 金鑰。AI 整理需要網路、已登入的 ChatGPT 帳號及可用模型。
 
@@ -64,6 +75,8 @@
 
 ## 常見問題與移除
 
+- **安裝中斷**　等其他安裝程序結束，再執行同一行。新版會檢查並復原中斷的更新。若 v0.6.14 或 v0.6.15 曾中斷，等 15 分鐘再試。若仍提示無法安全復原，請保留 `~/Library/Application Support/Session Note` 與 `ThreadNotes`，透過 [Issues](https://github.com/zgmfx10azxcv/session-note/issues) 提供版本與去識別化錯誤訊息。
+- **權限或檔案驗證失敗**　確認個人「資源庫」可寫入、磁碟空間足夠，使用一般帳號重試。請勿使用 sudo。若仍顯示檔案不符，停止安裝並依[安全通報說明](SECURITY.md)回報。
 - **下載失敗**　若出現 401、403 或 404，請確認帳號有權限、權杖未到期，且已允許讀取此儲存庫的內容。
 - **找不到外掛**　確認使用本機對話，工作區允許外掛。必要時重新啟動 ChatGPT。
 - **無法啟動或載入模型**　確認 ChatGPT 位於「應用程式」且已登入。模型清單無法載入時仍可手動編輯。

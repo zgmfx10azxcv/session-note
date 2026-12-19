@@ -1,11 +1,15 @@
-# Session Note v0.6.15 · macOS beta
+# Session Note v0.6.16 · macOS beta
 
-[Install or update with one GitHub Raw command](README.md). Use ChatGPT for Mac 26.928.20710+ in /Applications with local Codex chats. Enter the same read-only GitHub token twice, once for the installer and once for the plugin. Save notes and close the panel before updating.
+[Install or update with one command](README.md). Save your note and close the panel first. During private testing, enter the same read-only GitHub token at both hidden prompts. Public downloads are unavailable while the repository is private.
 
-The installer uses the tools bundled with ChatGPT. You can skip installing Git, GitHub CLI, Node.js and Codex CLI. It verifies the runtime files, registers a local marketplace and checks the active version. Notes, history, checkboxes and language settings stay on your Mac. Optional AI summaries send a chat excerpt to ChatGPT.
+The stable GitHub Raw script selects a tested tag and verifies the installer and runtime manifest. Interrupted updates can recover on retry. Older locks may need 15 minutes. This version includes MCP Ext Apps 2.1.0 and refreshed third-party notices.
 
-## 對話筆記 v0.6.15 · macOS 測試版
+Local checks used ChatGPT for Mac 26.1215.41732 on macOS 27.3 (Apple silicon). Install ChatGPT in /Applications with local Codex chats and plugin support. No extra developer tools are needed. Notes, history, checkboxes and language settings stay on your Mac. Optional AI summaries send a chat excerpt to ChatGPT.
 
-[安裝與更新共用一行 GitHub Raw 指令](README.zh-TW.md)。請將支援本機 Codex 對話的 ChatGPT Mac 桌面版 26.928.20710 以上版本放在「應用程式」。下載安裝腳本及外掛時會各提示一次，請輸入同一個可讀取此私人儲存庫的 GitHub 權杖。更新前請儲存筆記並關閉面板。
+## 對話筆記 v0.6.16 · macOS 測試版
 
-安裝程式使用 ChatGPT 內附的工具，免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。程式會檢查外掛檔案、註冊本機來源並確認啟用版本。筆記、歷史、勾選狀態和語言設定保留在本機。選用 AI 整理時，會將對話節錄傳送給 ChatGPT。
+[安裝與更新共用一行指令](README.zh-TW.md)。更新前請先儲存筆記並關閉面板。私人測試期間，請在兩次隱藏提示輸入相同的 GitHub 唯讀權杖。公開前無法匿名下載。
+
+GitHub Raw 安裝腳本從 stable 分支取得，下載已驗證的標籤版本並核對安裝檔案及外掛清單。中斷時可重跑指令復原，舊版鎖定可能需要等候 15 分鐘。此版採用 MCP Ext Apps 2.1.0，並更新第三方授權聲明。
+
+本機驗證使用 Apple 矽晶片、macOS 27.3 與 ChatGPT 26.1215.41732。請將支援本機 Codex 對話和外掛的 ChatGPT 放在「應用程式」，免額外安裝開發工具。筆記、歷史、勾選狀態與語言設定留在本機。選用 AI 整理時會將對話節錄傳給 ChatGPT。

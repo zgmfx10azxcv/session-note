@@ -1,4 +1,4 @@
-# Session Note
+# Session Note  [![v0.6.16](docs/images/version.svg)](CHANGELOG.md)
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
@@ -7,22 +7,33 @@
 Paste this line into Terminal on your Mac. Use the same line for future updates. Save your notes and close the panel before updating.
 
 ```sh
-(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)
+(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)
 ```
 
 **The private beta prompts twice.** At both `Enter host password` prompts, paste the same [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. The first download fetches the installer from GitHub Raw. The second fetches the plugin. Input stays hidden.
 
 Limit access to this repository with `Contents: Read-only`. Never enter your GitHub account password or put the token in the command.
 
-This downloads and runs the [installer](install.sh) from `main`. Run it only if you trust this repository. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+Only run this if you trust the project. The [installer](install.sh) on `stable` downloads a tested release and verifies its files. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
 
 Updates preserve notes, history, checkboxes and language settings.
+
+<details>
+<summary>Public installation and updates (not available during the private beta)</summary>
+
+Once the repository is public, this command will work without a GitHub account or token. While private, it returns 404.
+
+```sh
+(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)
+```
+
+</details>
 
 ## About Session Note
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.15 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.16 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -30,9 +41,9 @@ Updates preserve notes, history, checkboxes and language settings.
 
 ## What you need
 
-- macOS with [ChatGPT for Mac](https://chatgpt.com/download/) **26.928.20710 or later** and access to local Codex chats, plugins and the right sidebar. Workspace policy may restrict local tools.
-- Use the curl, tar and Bash included with macOS. **No separate Git, GitHub CLI, Node.js or Codex CLI installation is required.** Private downloads require a GitHub account with read access to this repository.
-- Keep ChatGPT in `/Applications/ChatGPT.app`. The installer uses its bundled Codex CLI and Node.js 24+ with SQLite. Update ChatGPT if either is missing.
+- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app` with access to local Codex chats, plugins and the right sidebar. Workspace policy can restrict these features.
+- macOS supplies the shell and download tools. ChatGPT supplies Codex CLI and Node.js 24+ with SQLite. **No separate installation of Git, GitHub CLI, Node.js or Codex CLI is required.**
+- Local verification used Apple silicon, macOS 27.3 and ChatGPT 26.1215.41732. Automated tests also cover Node.js 24 and 26 on macOS 15 and the latest GitHub macOS runner. Other desktop builds have not been individually verified.
 
 This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats are outside the supported setup. Prebuilt files are included. No npm install or API key is needed to use the plugin. AI summaries require a signed-in ChatGPT account, an available model and internet access.
 
@@ -72,6 +83,8 @@ After unregistering, you can remove `~/Library/Application Support/Session Note/
 
 | Symptom | Check |
 | --- | --- |
+| Interrupted update | Wait for any running installer to finish. Retry the same command to recover. For an interrupted 0.6.14 or 0.6.15 install, allow 15 minutes. If recovery remains blocked, preserve both Session Note and ThreadNotes under your Library/Application Support and report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). |
+| Permission or integrity error | Check free space and write access to your Library. Use your regular account without sudo. If a checksum mismatch persists, stop and follow [Security](SECURITY.md). |
 | Download failed | For 401, 403 or 404, check repository access, token expiry and permission to read repository contents. |
 | Missing card | Check the local chat and workspace policy. Restart the app. |
 | Server cannot start | Check that ChatGPT is in /Applications and update it. |

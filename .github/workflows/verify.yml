@@ -25,7 +25,7 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm audit --audit-level=high --package-lock-only
       - run: npm run build
-      - run: git diff --exit-code -- plugins/thread-notes scripts/runtime-sha256.json
+      - run: git diff --exit-code -- install.sh plugins/thread-notes scripts/runtime-sha256.json
       - run: npm run check
       - run: bash -n install.sh && bash -n scripts/install.sh && bash -n scripts/github.sh && bash -n plugins/thread-notes/run.sh && node --check scripts/install.mjs
       - run: npm test

@@ -1,8 +1,10 @@
-# Session Note 0.6.15
+# Session Note 0.6.16
 
 ## Installation
 
-Both READMEs use the same GitHub Raw URL on main. In private mode, curl prompts for the token once for the root install.sh and again for the GitHub API archive. Only curl handles the credentials. The public mode uses the GitHub branch archive without authentication. The script downloads the complete archive before extraction and invokes scripts/install.sh --managed from that copy. The subshell removes the temporary directory on exit. Treat main as executable code. Checksums in the archive detect inconsistent builds and copies. They cannot protect against a compromised source.
+Both READMEs fetch the same GitHub Raw installer on the stable branch with pipefail. An authenticated download prompts for the private script and tagged archive separately. The public mode never requests credentials. The bootstrap pins the release tag and verifies the installer files, launcher and runtime manifest against embedded SHA-256 checksums before executing the managed installer. Trust in GitHub and the stable branch remains necessary.
+
+A separate SQLite file holds an OS lock during installation. No notes or credentials enter it. A journal in `.install-lock` records the previous and expected runtime hashes before activation. The next run can recover a verified backup after an abrupt exit. Incomplete or ambiguous backups are retained for review. Older empty locks have a 15-minute grace period. The lock and temporary files live under Session Note, separate from ThreadNotes.
 
 The managed installer requires ChatGPT in /Applications with its own Codex CLI and Node.js 24+ with SQLite. It verifies the build and stages only the runtime files in the user's Library/Application Support/Session Note directory. A per-directory lock prevents concurrent updates. The local marketplace always points to its persistent marketplace subdirectory. Check the installed version and enabled state before discarding the backup. On failure, attempt local recovery, including when switching from this repository's previous Git source. A development checkout or unrelated source is left alone. The MCP launcher prefers bundled Node.js on each start. Only the server writes to stdout during MCP sessions.
 

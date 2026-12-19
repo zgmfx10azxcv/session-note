@@ -1,33 +1,46 @@
 #!/bin/bash
-# GitHub Raw entry point. Invoke only after Bash has read the full function.
+# Published via the tested stable branch. The build pins the tag and checksums.
 install_session_note() (
   set -euo pipefail
-  if [[ "$(uname -s)" != Darwin ]]; then
-    echo 'Session Note requires macOS.' >&2
-    exit 1
-  fi
-
+  fail() { printf 'Session Note: %s\n' "$*" >&2; exit 1; }
+  [[ "$(uname -s)" == Darwin ]] || fail 'This beta requires macOS.'
+  release=v0.6.16
   case "${1:-}" in
     private)
-      # Let curl read the token directly from the terminal. Do not forward
-      # credentials to the archive host when GitHub redirects the request.
-      echo 'Session Note: Enter the same GitHub token again to download the private archive.' >&2
-      archive='https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main'
+      echo 'Session Note: Enter the same GitHub token again to download the private release.' >&2
+      archive="https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/$release"
       set -- -u github
       ;;
     '')
-      archive='https://github.com/zgmfx10azxcv/session-note/archive/refs/heads/main.tar.gz'
+      archive="https://github.com/zgmfx10azxcv/session-note/archive/refs/tags/$release.tar.gz"
       set --
       ;;
-    *) echo 'Usage: bash install.sh [private]' >&2; exit 2 ;;
+    *) fail 'Usage: bash install.sh [private]' ;;
   esac
 
-  work="$(mktemp -d)"
+  work="$(mktemp -d)" || fail 'Cannot create a temporary folder. Check permissions and free space.'
   trap 'rm -rf -- "$work"' EXIT
-  curl -qfsSL --proto '=https' "$@" "$archive" -o "$work/main.tar.gz"
+  curl -qfsSL --proto '=https' "$@" "$archive" -o "$work/release.tar.gz" ||
+    fail "Could not download $release. Check the connection and repository access."
   mkdir "$work/source"
-  tar -xzf "$work/main.tar.gz" -C "$work/source" --strip-components 1
-  /bin/bash "$work/source/scripts/install.sh" --managed </dev/null
+  tar -xzf "$work/release.tar.gz" -C "$work/source" --strip-components 1 ||
+    fail 'Incomplete download. Run the same command again.'
+  cd "$work/source"
+  # Verify the installer, its launcher and runtime manifest before executing them.
+  if ! /usr/bin/shasum -a 256 -c - >/dev/null <<'HASHES'
+d706ae427e2040fc14b88612ac9515566f596a0e320a2f3250564cb366e5dc1a  package.json
+bf9c8c4bab78544ac354fc5a4fc6b1830d1faa15554fe67fcb1bf576345af111  plugins/thread-notes/run.sh
+3d72977327516797730dd263bf9bcfb73de08f44171156a47487e9e477ae3122  scripts/runtime-sha256.json
+174f86fe83acfc7995f2af2b23fbe1bc55a490afb494946191601272f248fe37  scripts/install.sh
+6148cdd7af41cfa3b1924a48d1a6e099ce1fa2ebc2d0896ea598577428042704  scripts/install.mjs
+2bf7c60900f897d8b8e613c777a1084be23cc42fed5edbd19bd83cb817a62a68  scripts/managed.mjs
+2a259c3dff39594ffe54313d504f119d7c8eea2fa050144905e8470037223650  scripts/transaction.mjs
+1a36144f94a937de63b6b710b3dc455a2cf3aa9487c2f6a34f2d7adba627ee43  scripts/check.mjs
+b788061fe9371d2fe55748739c79057985b47e892cb1adb19f64f2215536bd30  scripts/runtime.mjs
+HASHES
+  then
+    fail "Files do not match $release. Installation stopped. Check the release on GitHub."
+  fi
+  /bin/bash scripts/install.sh --managed </dev/null
 )
-
 install_session_note "$@"

@@ -54,6 +54,12 @@ function install() {
 }
 try { install(); }
 catch (error) {
-  console.error('Session Note: ' + error.message);
+  const hint = {
+    EACCES:'Check write access to your Library/Application Support folder. Do not use sudo.',
+    EPERM:'macOS denied access. Check Terminal permissions and your workspace policy.',
+    ENOSPC:'Free some disk space and run the same command again.',
+    EROFS:'The destination is read-only. Choose a writable macOS user profile.'
+  }[error.code];
+  console.error('Session Note: ' + (hint || error.message));
   process.exitCode = 1;
 }

@@ -42,3 +42,16 @@ for(const dir of [...packages].sort()){
 writeFileSync(join(dest,'THIRD-PARTY.txt'),licenses);
 console.log('Built server and panel:',server.length,html.length,'bytes (approx)');
 writeFileSync(join(root,'scripts/runtime-sha256.json'),JSON.stringify(checksums(root),null,2)+'\n');
+
+// Pin all executable inputs loaded before the runtime manifest is verified.
+const bootstrap=join(root,'install.sh');
+const version=JSON.parse(read(join(root,'package.json'))).version;
+const inputs=checksums(root,[
+  'package.json','plugins/thread-notes/run.sh','scripts/runtime-sha256.json',
+  ...['install.sh','install.mjs','managed.mjs','transaction.mjs','check.mjs','runtime.mjs'].map(n=>'scripts/'+n)
+]);
+const hashes=Object.entries(inputs).map(([name,sum])=>sum+'  '+name).join('\n');
+const script=read(bootstrap).replace(/^  release=v[\d.]+$/m,'  release=v'+version)
+  .replace(/(<<'HASHES'\n)[\s\S]*?^HASHES$/m,(_,start)=>start+hashes+'\nHASHES');
+if(!script.includes(hashes))throw new Error('Missing installer hash block');
+writeFileSync(bootstrap,script);

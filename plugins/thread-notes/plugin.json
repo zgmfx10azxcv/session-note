@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "thread-notes",
-  "version": "0.6.15",
+  "version": "0.6.16",
   "description": "Keep per-chat notes on this Mac. Choose separate languages for the sidebar and ChatGPT summaries.",
   "extensions": {
     "com.openai": {

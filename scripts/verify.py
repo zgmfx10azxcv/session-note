@@ -1,4 +1,5 @@
 """Check tracked files and the curl installation instructions."""
+import hashlib
 import json
 import re
 import subprocess
@@ -28,7 +29,10 @@ for row in git("ls-files", "--stage", "-z").split(b"\0"):
     require(not re.search(r"(^|/)(\.env($|\.)|\.npmrc$|\.DS_Store$)|\.(sqlite.*|key|pem|p12|db(?:-.*)?|log|zip|tgz)$", name, re.I), f"Private file {name}")
     path = ROOT / name
     require(path.is_file() and not path.is_symlink(), f"Missing or invalid file {name}")
-    tree[name] = path.read_bytes()
+    data = tree[name] = path.read_bytes()
+    # Focused preflight only. Never print the matched value into Actions logs.
+    require(not re.search(rb"(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{48,}|sk-(?:proj-)?[a-zA-Z0-9_-]{32,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----)", data), f"Review possible credential in {name}")
+    require(not re.search(rb"\x2fUsers/(?!runner/|Shared/)[^/\s]{2,48}/",data), f"Review user path in {name}")
 
 def version(name):
     return json.loads(tree[name])["version"]
@@ -38,9 +42,9 @@ require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.jso
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
     ".agents/plugins/marketplace.json", "install.sh", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
-    "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
+    "scripts/transaction.mjs", "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
-    "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
+    "docs/images/version.svg", "PUBLISHING.md", "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
     "docs/images/session-note.png", "docs/images/session-note-zh-TW.png", "docs/images/languages.png",
     "docs/images/preview.png",
 }
@@ -50,7 +54,7 @@ runtime.update("plugins/thread-notes/" + path for path in (
 require(runtime <= tree.keys(), "Missing runtime or documentation file.")
 require(all(n in runtime for n in tree if n.startswith("plugins/")), "Review new plugin files before distribution.")
 require({"scripts/verify.py", "src/build.mjs", "tests/plugin.test.mjs", "tests/installer.test.mjs", "tests/panel.py", "tests/requirements.txt", ".github/dependabot.yml", ".github/workflows/verify.yml"} <= tree.keys(), "Source tree incomplete.")
-for name in ("README.md", "README.zh-TW.md", "RELEASE.md", "SPEC.md", "src/engine.mjs"):
+for name in ("README.md", "README.zh-TW.md", "RELEASE.md", "SPEC.md", "docs/images/version.svg", "src/engine.mjs"):
     require(v.encode() in tree[name], f"Update {name} for {v}")
 
 for name, data in tree.items():
@@ -62,15 +66,23 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = "(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/main/install.sh | bash -s private)"
+command = "(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)"
+public = "(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)"
+script = tree["install.sh"].decode()
+require(f"  release=v{v}\n" in script, "Wrong release tag")
+pinned = {name: sha for sha, name in re.findall(r"^([0-9a-f]{64})  (.+)$",script,re.M)}
+inputs = {"plugins/thread-notes/run.sh","package.json","scripts/install.sh","scripts/runtime-sha256.json"}
+inputs.update(n for n in tree if n.startswith("scripts/") and n.endswith(".mjs"))
+require(pinned == {name:hashlib.sha256(tree[name]).hexdigest() for name in inputs}, "Run npm run build to refresh the installer hashes")
 require(tree["scripts/github.sh"].decode().splitlines()[-1] == command, "GitHub Raw command mismatch")
 subprocess.run(["bash", "-n", "install.sh"], cwd=ROOT, check=True)
 for shell in ("bash", "zsh"):
-    subprocess.run([shell, "-n", "-c", command], check=True)
+    for line in (command,public):
+        subprocess.run([shell, "-n", "-c", line], check=True)
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
     section = re.split(r"^## ", doc, flags=re.M)[1]
     blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
-    require(blocks == [command], f"Check the one-line install and update command in {name}")
+    require(blocks == [command, public], f"Check the one-line install and update command in {name}")
     require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

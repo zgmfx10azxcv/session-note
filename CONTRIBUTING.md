@@ -12,7 +12,7 @@ python3 scripts/verify.py
 npm test
 ```
 
-The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- plugins/thread-notes scripts/runtime-sha256.json` after rebuilding an unchanged checkout to check for build drift.
+The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- install.sh plugins/thread-notes scripts/runtime-sha256.json` after rebuilding an unchanged checkout to check for build drift.
 
 ## Panel regression tests
 
@@ -45,6 +45,9 @@ Run `python3 scripts/verify.py` after staging new or removed files. It checks tr
 
 For local development only, run `bash scripts/install.sh --check` from a persistent checkout. Run `bash scripts/install.sh` to register or refresh that checkout in a development profile after rebuilding. The curl command runs `--managed` using the bundled tools. Keep the two profiles separate. The build regenerates `scripts/runtime-sha256.json`. Commit it with the plugin files.
 
-The private README command fetches the root `install.sh` from GitHub Raw and passes `private` to Bash. Test both token prompts with an isolated HOME and CODEX_HOME. Keep credentials out of logs, files and command arguments. For a future public release, test the no-argument entry point without credentials, then update both READMEs, `scripts/github.sh` and `scripts/verify.py` together.
+## Promote a tested version
 
-This project has no automatic publishing job. The verification workflow runs only on pushes, pull requests and manual dispatch. Before a public release, confirm repository ownership, enable private vulnerability reporting, review dependency notices and verify the README command against the intended release commit on main. The release body is in [RELEASE.md](RELEASE.md).
+1. Check both README commands and the version badge. Rebuild the root installer to pin the new tag and checksums. Test private and public modes, error handling, recovery and upgrades with fictional data. Keep credentials out of logs, files and command arguments.
+2. Push main and the annotated version tag together. Wait for all four macOS/Node jobs on each ref to pass on the exact same commit. Never move a published version tag.
+3. Fast-forward `stable` to the verified commit. This is the only distribution branch. Check its four jobs, compare the Raw installer with the tested file and run a clean install and update from the documented command. Keep the previous version available until verification succeeds.
+4. Check repository visibility, open dependency alerts, the release notes and third-party notices. See [release checklist](PUBLISHING.md) before changing visibility. The workflow verifies commits without publishing them.
