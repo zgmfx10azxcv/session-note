@@ -1,8 +1,10 @@
-# Session Note 0.6.13
+# Session Note 0.6.14
 
 ## Installation
 
-The README command checks out the release tag in a fresh temporary directory. The installer verifies its layout, uses the Codex Git marketplace to register the same tag, compares the two commits and checks the installed version and enabled state. The temporary checkout is never registered. Local development profiles retain their own source. The MCP launcher uses Bash to locate a Node.js 24+ runtime with SQLite on each start. Only the server writes to stdout during MCP sessions.
+Both READMEs download the private main archive over HTTPS using macOS curl. The token is read by curl at the terminal. The subshell removes the temporary directory on exit. Treat main as executable code. The checksums shipped in the same archive detect inconsistent builds and copies, not a compromised source.
+
+The managed installer requires ChatGPT in /Applications with its own Codex CLI and Node.js 24+ with SQLite. It verifies the build and stages only the runtime files in the user's Library/Application Support/Session Note directory. A per-directory lock prevents concurrent updates. The local marketplace always points to its persistent marketplace subdirectory. Check the installed version and enabled state before discarding the backup. On failure, attempt local recovery, including when switching from this repository's previous Git source. A development checkout or unrelated source is left alone. The MCP launcher prefers bundled Node.js on each start. Only the server writes to stdout during MCP sessions.
 
 ## Sidebar
 

@@ -1,4 +1,4 @@
-"""Check tracked files and the tagged installation instructions."""
+"""Check tracked files and the curl installation instructions."""
 import json
 import re
 import subprocess
@@ -38,6 +38,7 @@ require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.jso
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
     ".agents/plugins/marketplace.json", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
+    "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
     "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
     "docs/images/session-note.png", "docs/images/session-note-zh-TW.png", "docs/images/languages.png",
@@ -48,7 +49,7 @@ runtime.update("plugins/thread-notes/" + path for path in (
     "THIRD-PARTY.txt", "skills/thread-notes/SKILL.md"))
 require(runtime <= tree.keys(), "Missing runtime or documentation file.")
 require(all(n in runtime for n in tree if n.startswith("plugins/")), "Review new plugin files before distribution.")
-require({"scripts/verify.py", "src/build.mjs", "tests/plugin.test.mjs", "tests/panel.py", "tests/requirements.txt", ".github/dependabot.yml", ".github/workflows/verify.yml"} <= tree.keys(), "Source tree incomplete.")
+require({"scripts/verify.py", "src/build.mjs", "tests/plugin.test.mjs", "tests/installer.test.mjs", "tests/panel.py", "tests/requirements.txt", ".github/dependabot.yml", ".github/workflows/verify.yml"} <= tree.keys(), "Source tree incomplete.")
 for name in ("README.md", "README.zh-TW.md", "RELEASE.md", "SPEC.md", "src/engine.mjs"):
     require(v.encode() in tree[name], f"Update {name} for {v}")
 
@@ -61,12 +62,15 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = "gh repo read-file scripts/github.sh -R zgmfx10azxcv/session-note | bash"
-require(f"tag=v{v}\n" in tree["scripts/github.sh"].decode(), "GitHub CLI bootstrap tag mismatch")
+command = tree["scripts/github.sh"].decode().splitlines()[-1]
+require("curl -qfsSLu github --proto '=https' https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/main" in command
+        and "pipefail" in command and "--managed" in command, "Check private curl bootstrap")
+for shell in ("bash", "zsh"):
+    subprocess.run([shell, "-n", "-c", command], check=True)
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
     section = re.split(r"^## ", doc, flags=re.M)[1]
     blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
     require(blocks == [command], f"Check the one-line install and update command in {name}")
-    require(not re.search(r"\.zip\b|SHA256SUMS", doc, re.I), f"Obsolete installer in {name}")
+    require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

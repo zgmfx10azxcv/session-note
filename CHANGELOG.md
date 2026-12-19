@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.14 · macOS beta
+
+- Install and update from main with one curl command. The private download prompts for a GitHub token.
+- Use the tools bundled with ChatGPT for Mac. No separate Git, GitHub CLI, Node.js or Codex CLI installation is required.
+- Verify the runtime files before switching to a persistent local marketplace. Preserve the previous version for recovery during the update and keep notes separate.
+
 ## 0.6.13 · macOS beta
 
 - Use the same tagged command to install, update and verify Session Note.

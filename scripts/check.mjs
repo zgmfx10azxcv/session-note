@@ -1,4 +1,6 @@
 // Verify the folder layout and release identity without invoking a plugin.
+import {checksums} from './runtime.mjs';
+import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {readFileSync,lstatSync} from 'node:fs';
 const root=new URL('../',import.meta.url);
@@ -8,6 +10,7 @@ const read=path=>{
   return readFileSync(file,'utf8');
 };
 const json=path=>JSON.parse(read(path));
+assert.deepEqual(checksums(fileURLToPath(root)),json('scripts/runtime-sha256.json'),'Runtime checksum mismatch');
 const marketplace=json('.agents/plugins/marketplace.json');
 assert.equal(marketplace.name,'local-thread-notes');
 assert.equal(marketplace.plugins.length,1);

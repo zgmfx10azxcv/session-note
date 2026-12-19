@@ -1,6 +1,6 @@
 {
   "name": "local-thread-notes-build",
-  "version": "0.6.13",
+  "version": "0.6.14",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -22,7 +22,7 @@
   },
   "scripts": {
     "build": "node src/build.mjs",
-    "test": "node --test tests/plugin.test.mjs",
+    "test": "node --test tests/plugin.test.mjs tests/installer.test.mjs",
     "check": "node scripts/check.mjs"
   }
 }

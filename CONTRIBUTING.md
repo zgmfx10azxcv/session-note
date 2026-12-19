@@ -12,7 +12,7 @@ python3 scripts/verify.py
 npm test
 ```
 
-The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- plugins/thread-notes` after rebuilding an unchanged checkout to check for build drift.
+The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- plugins/thread-notes scripts/runtime-sha256.json` after rebuilding an unchanged checkout to check for build drift.
 
 ## Panel regression tests
 
@@ -43,6 +43,6 @@ Update the version in the plugin manifest, package manifest, lockfile root, desk
 
 Run `python3 scripts/verify.py` after staging new or removed files. It checks tracked paths, manifest versions, documentation links and the shared install/update command in both READMEs. Test a fresh install and an upgrade from the previous tag in isolated Codex profiles. Confirm that the installed version matches the tag and that fictional notes survive the upgrade.
 
-For local development only, run `bash scripts/install.sh --check` from a persistent checkout. Run `bash scripts/install.sh` to register or refresh that checkout in a development profile after rebuilding. The README uses `--github` for tagged releases only. Keep it separate from the tagged Git installation.
+For local development only, run `bash scripts/install.sh --check` from a persistent checkout. Run `bash scripts/install.sh` to register or refresh that checkout in a development profile after rebuilding. The curl command runs `--managed` using the bundled tools. Keep the two profiles separate. The build regenerates `scripts/runtime-sha256.json`. Commit it with the plugin files.
 
-This project has no automatic publishing job. The verification workflow runs only on pushes, pull requests and manual dispatch. Before a public release, confirm repository ownership, enable private vulnerability reporting, review dependency notices and verify the tagged Git installation. The release body is in [RELEASE.md](RELEASE.md).
+This project has no automatic publishing job. The verification workflow runs only on pushes, pull requests and manual dispatch. Before a public release, confirm repository ownership, enable private vulnerability reporting, review dependency notices and verify the README command against the intended release commit on main. The release body is in [RELEASE.md](RELEASE.md).

@@ -1,3 +1,4 @@
+import {checksums} from '../scripts/runtime.mjs';
 import {createRequire} from 'node:module';
 import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
@@ -40,3 +41,4 @@ for(const dir of [...packages].sort()){
 }
 writeFileSync(join(dest,'THIRD-PARTY.txt'),licenses);
 console.log('Built server and panel:',server.length,html.length,'bytes (approx)');
+writeFileSync(join(root,'scripts/runtime-sha256.json'),JSON.stringify(checksums(root),null,2)+'\n');
