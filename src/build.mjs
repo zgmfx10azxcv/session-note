@@ -35,7 +35,7 @@ for(const dir of [...packages].sort()){
  const p=JSON.parse(read(join(dir,'package.json')));
  licenses+=p.name+' '+p.version+' ('+p.license+')\n';
  const file=['LICENSE','LICENSE.md','LICENSE.txt','LICENSE-MIT','License','COPYING','license'].find(f=>existsSync(join(dir,f)));
- if(file)licenses+=read(join(dir,file))+'\n';
+ if(file)licenses+=read(join(dir,file)).replace(/[ \t]+$/gm,'')+'\n';
  else console.warn('Check license',p.name);
  licenses+='\n';
 }

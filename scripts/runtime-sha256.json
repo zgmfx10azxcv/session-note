@@ -3,10 +3,10 @@
   "LICENSE": "9df164c91d7ba62ef1603cd79c86a4b09be46ab15a8fed439ea72d7b704126f4",
   "plugins/thread-notes/plugin.json": "4e105157ac1bca7afc898f9f63a0434203ddc595f48252aaf4ff54e73e3bf5d9",
   "plugins/thread-notes/mcp.json": "140313004eb81e2b63a03f26aac9907fc3ac480900226b187e8e1a201f9a5d54",
-  "plugins/thread-notes/panel.html": "c48699d4e0fee5b93f13d589d1681108027c7fc13362544841f9ad815ec0d69a",
-  "plugins/thread-notes/server.cjs": "d89581d9b4fb0e2cda5340b88118342d540e34d9441bf553b194e9fea63f4675",
+  "plugins/thread-notes/panel.html": "a7f99776bd67f4b6f4f9673cd47bcd7bc1458e8a07fa1578169e600c20527efd",
+  "plugins/thread-notes/server.cjs": "8555a2e706e80ecd3b3cf338bc166dc0280b9e48878dedf94845b4ad73c2f24a",
   "plugins/thread-notes/run.sh": "bf9c8c4bab78544ac354fc5a4fc6b1830d1faa15554fe67fcb1bf576345af111",
   "plugins/thread-notes/assets/icon.svg": "44ec7381ccdb3bc15c12fc0abdc3ccf8165d228b282279d44286984111177216",
-  "plugins/thread-notes/THIRD-PARTY.txt": "e2b182be9bdef9a86ddbaa0378493ca97ba3142d8cf7011f649f56d918681197",
+  "plugins/thread-notes/THIRD-PARTY.txt": "918b82868433ce5d564210d73243d9ba010b4a21e2db0e41c7ff04a1572922f0",
   "plugins/thread-notes/skills/thread-notes/SKILL.md": "a4355fd17424682f1b2d1b4b0065ff9d2d33ddde2cdb5348b0b5b481534e67b1"
 }
