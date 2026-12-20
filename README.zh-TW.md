@@ -6,12 +6,12 @@
 
 - 使用最新版 [ChatGPT 桌面版](https://chatgpt.com/download/)，確認能開啟本機 Codex 對話、外掛與右側面板。僅支援本機對話。
 - **macOS**　ChatGPT 26.928.20710 以上，安裝在 `/Applications/ChatGPT.app`。
-- **Windows 11 x64**　使用原生桌面版（套件 `OpenAI.Codex`），需允許 Windows PowerShell 5.1 執行本機指令碼。已在 ChatGPT 26.1215.5372.0 驗證。
-- 兩個平台均使用應用程式內附的 Node.js 24 以上版本（含 SQLite）與 Codex CLI。**不用另裝 WSL、Node.js、Codex CLI、Git 或 GitHub CLI。**
+- **Windows 11 x64**　使用原生桌面版（套件 `OpenAI.Codex`），需允許 Windows PowerShell 5.1 執行本機指令碼。
+- 使用應用程式內附的 Node.js 24 以上版本（含 SQLite）與 Codex CLI。**不用另裝 WSL、Node.js、Codex CLI、Git 或 GitHub CLI。**
 
 ## 安裝或更新
 
-依系統選一行，安裝、更新與修復都用同一行。更新前先儲存筆記並關閉面板。請用一般使用者帳號執行。
+更新前先儲存筆記並關閉面板。請用一般使用者帳號執行。
 
 ### macOS 終端機
 
@@ -24,8 +24,6 @@
 ```powershell
 & ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.ps1 -ErrorAction Stop)))
 ```
-
-指令會從 `stable` 下載並執行安裝程式。執行前可先檢查 [macOS 腳本](install.sh)或 [Windows 腳本](install.ps1)。安裝程式會驗證檔案，更新保留筆記、歷史、勾選狀態及語言設定。
 
 安裝程式會啟動外掛並檢查回應。看到 `installed and enabled` 後，重新啟動 ChatGPT，開啟本機 Codex 對話。
 
@@ -61,7 +59,7 @@
 
 ## 隱私與 AI 用量
 
-筆記儲存在本機，兩台電腦之間不會自動同步。外掛在本機執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。在已使用筆記的對話中，助理可讀取當前筆記並記錄已確認的進度。
+外掛使用 Node.js 執行，資料儲存在本機。在已使用筆記的對話中，助理可讀取當前筆記並記錄已確認的進度。
 
 「AI 整理」會把對話節錄傳給 ChatGPT，使用你已登入帳號的額度，不必另設 API 金鑰。[查看儲存、備份及刪除方式](PRIVACY.md)。
 

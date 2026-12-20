@@ -6,12 +6,12 @@
 
 - Use the latest [ChatGPT desktop app](https://chatgpt.com/download/) with access to local Codex chats, plugins and the right sidebar. Only local chats are supported.
 - **macOS** requires ChatGPT 26.928.20710 or later in `/Applications/ChatGPT.app`.
-- **Windows 11 x64** requires the native desktop package (`OpenAI.Codex`) and permission to run local scripts in Windows PowerShell 5.1. Verified with ChatGPT 26.1215.5372.0.
-- Both platforms use the bundled Node.js 24+ with SQLite and Codex CLI. **No separate WSL, Node.js, Codex CLI, Git or GitHub CLI installation is needed.**
+- **Windows 11 x64** requires the native desktop package (`OpenAI.Codex`) and permission to run local scripts in Windows PowerShell 5.1.
+- Session Note uses the app’s bundled Node.js 24+ with SQLite and Codex CLI. **No separate WSL, Node.js, Codex CLI, Git or GitHub CLI installation is needed.**
 
 ## Install or update
 
-Use the same line for installation, updates and repairs. Save your notes and close the panel before updating. Run as your regular user.
+Save your notes and close the panel before updating. Run the command with your regular user account.
 
 ### macOS Terminal
 
@@ -24,8 +24,6 @@ Use the same line for installation, updates and repairs. Save your notes and clo
 ```powershell
 & ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.ps1 -ErrorAction Stop)))
 ```
-
-Review the [macOS script](install.sh) or [Windows script](install.ps1) before running it. The command runs the installer from `stable`. It verifies release files and preserves notes, history, checkboxes and language settings.
 
 The installer checks that the plugin starts and responds. After `installed and enabled`, restart ChatGPT and open a local Codex chat.
 
@@ -61,7 +59,7 @@ Use the globe to set the interface and summary languages independently. Both def
 
 ## Privacy and AI usage
 
-Notes are stored on this computer. Notes do not sync between devices. Session Note runs a local Node.js process and has no developer-operated backend. In chats where you use notes, the assistant can read the current note and record confirmed progress.
+Session Note runs on Node.js and stores data locally. In chats where you use notes, the assistant can read the current note and record confirmed progress.
 
 Summarizing sends a conversation excerpt to ChatGPT through your signed-in account and counts toward its limits. No separate API key is required. [Read about storage, backup and deletion](PRIVACY.md).
 
