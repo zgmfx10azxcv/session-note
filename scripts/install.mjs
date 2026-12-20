@@ -1,9 +1,9 @@
 import {spawnSync} from 'node:child_process';
-import {readFileSync, realpathSync} from 'node:fs';
+import {lstatSync, readFileSync, realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {installManaged} from './managed.mjs';
+import {installManaged, missingSource} from './managed.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 const market = 'local-thread-notes';
@@ -16,9 +16,19 @@ function install() {
   if (mode !== '--managed') candidates.push('codex','/opt/homebrew/bin/codex','/usr/local/bin/codex');
   const cli = candidates.find(bin => spawnSync(bin, ['plugin','add','--help'], {stdio:'ignore'}).status === 0);
   if (!cli) throw new Error('Install or update ChatGPT in /Applications to get plugin support.');
+  const base = join(homedir(),'Library','Application Support','Session Note');
+  const dest = join(base,'marketplace');
   function command(...args) {
-    const result = spawnSync(cli, ['plugin', ...args], {encoding:'utf8', stdio:['ignore','pipe','inherit']});
+    const listing = mode === '--managed' && args[0] === 'marketplace' && args[1] === 'list';
+    const result = spawnSync(cli, ['plugin', ...args], {encoding:'utf8', stdio:['ignore','pipe',listing?'pipe':'inherit']});
     if (result.error) throw result.error;
+    if (listing && result.stderr) {
+      // An unrelated broken registration also makes list fail. Only offer
+      // our recovery procedure for the exact name and managed path.
+      if (result.status !== 0 && result.stderr.includes('`'+market+'` at '+dest+':') &&
+          !lstatSync(dest,{throwIfNoEntry:false})) throw new Error(missingSource);
+      process.stderr.write(result.stderr);
+    }
     if (result.status !== 0) throw new Error('Failed: codex plugin ' + args.join(' '));
     return result.stdout;
   }
@@ -35,7 +45,6 @@ function install() {
     }
   };
   if (mode === '--managed') {
-    const base = join(homedir(),'Library','Application Support','Session Note');
     installManaged({root,base,version,client});
   } else {
     const previous = client.source();

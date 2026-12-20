@@ -1,5 +1,11 @@
 # Changes
 
+## 0.6.18 · macOS beta
+
+- Distinguish a missing registered folder (SN-01) from unreadable installation metadata (SN-02). Provide separate recovery steps in both languages.
+- Finish archiving the previous folder after an interrupted commit, including 0.6.17 journals. Report the retained location if a backup name is already taken.
+- Check public installation instructions, troubleshooting and release notes in CI. Preview the anonymous installation while the repository remains private.
+
 ## 0.6.17 · macOS beta
 
 - Restore a verified local marketplace before the CLI loads it after an interrupted directory swap.

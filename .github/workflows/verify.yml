@@ -37,3 +37,9 @@ jobs:
           python -m playwright install --only-shell chromium
           python tests/panel.py
       - run: python3 scripts/verify.py
+      - name: Preview public instructions while private
+        if: github.event.repository.private == true
+        run: python3 scripts/verify.py --public --preview
+      - name: Require public instructions on public repositories
+        if: github.event.repository.private != true
+        run: python3 scripts/verify.py --public

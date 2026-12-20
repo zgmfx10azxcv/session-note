@@ -1,4 +1,4 @@
-# Session Note  [![v0.6.17](docs/images/version.svg)](CHANGELOG.md)
+# Session Note  [![v0.6.18](docs/images/version.svg)](CHANGELOG.md)
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
@@ -6,6 +6,7 @@
 
 Paste this line into Terminal on your Mac. Use the same line to update or repair. The script runs only after curl finishes successfully. Save your notes and close the panel before updating.
 
+<!-- private-install -->
 ```sh
 (s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")
 ```
@@ -13,10 +14,6 @@ Paste this line into Terminal on your Mac. Use the same line to update or repair
 **The private beta prompts twice.** At both `Enter host password` prompts, paste the same [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. The first download fetches the installer from GitHub Raw. The second fetches the plugin. Input stays hidden.
 
 Limit access to this repository with `Contents: Read-only`. Never enter your GitHub account password or put the token in the command.
-
-Only run this if you trust the project. The [installer](install.sh) on `stable` downloads a tested release and verifies its files. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
-
-Updates preserve notes, history, checkboxes and language settings.
 
 <details>
 <summary>Public installation and updates (not available during the private beta)</summary>
@@ -28,12 +25,17 @@ Once the repository is public, this command will work without a GitHub account o
 ```
 
 </details>
+<!-- /private-install -->
+
+Only run this if you trust the project. The [installer](install.sh) on `stable` downloads a tested release and verifies its files. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+
+Updates preserve notes, history, checkboxes and language settings.
 
 ## About Session Note
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.17 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.18 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -84,10 +86,10 @@ After unregistering, you can remove `~/Library/Application Support/Session Note/
 | Symptom | Check |
 | --- | --- |
 | Interrupted update | Wait for any running installer to finish. Retry the same command to recover. For an interrupted 0.6.14 or 0.6.15 install, allow 15 minutes. If recovery remains blocked, preserve both Session Note and ThreadNotes under your Library/Application Support and report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). |
-| Missing or damaged files | Retry the command. If the installer can verify the source and version, it replaces the runtime. If the source cannot be identified, keep the folder and report the error. |
+| Missing or damaged files | Retry the command. If the installer can verify the source and version, it replaces the runtime. For SN-01 or SN-02, see the recovery steps below. |
 | Previous files saved | When files differ or the folder contains extras, the installer keeps the old folder under `~/Library/Application Support/Session Note/backup-*`. Check it for personal files before removing it. Store your own files outside `marketplace`. |
 | Permission or integrity error | Check free space and write access to your Library. Use your regular account without sudo. If a checksum mismatch persists, stop and follow [Security](SECURITY.md). |
-| Download failed | Check the connection and retry. During private testing, a 401, 403 or 404 may also mean the token expired or lacks access to this repository. |
+| Download failed | Check the connection and retry. If the problem persists, check the current command and repository access. |
 | Missing card | Check the local chat and workspace policy. Restart the app. |
 | Server cannot start | Check that ChatGPT is in /Applications and update it. |
 | Missing title or models | The plugin looks for the engine inside `/Applications/ChatGPT.app` or at `/opt/homebrew/bin/codex`. Check sign-in, then refresh. Manual notes work when model discovery fails. |
@@ -95,6 +97,15 @@ After unregistering, you can remove `~/Library/Application Support/Session Note/
 | Chat changed | Reopen the panel in the intended chat. A binding change clears the old view. |
 | Unsaved changes | Keep the panel open, resolve conflicts or retry, and wait for Saved before quitting. A forced exit can interrupt a save. |
 | Different source already registered | The installer leaves other sources alone. For a development checkout, follow [Contributing](CONTRIBUTING.md). |
+
+### Recover a missing or unrecognized installation
+
+Save your notes and close the panel. Use these steps only for the dedicated `local-thread-notes` source installed with the command above. If it belongs to a development checkout or you cannot confirm its origin, leave it in place and report the error. Keep `~/Library/Application Support/ThreadNotes` intact.
+
+1. **SN-01 · Missing marketplace folder**. Run the three commands under [Uninstall](#uninstall) to remove the stale registration. Skip Finder cleanup. Run the install command again.
+2. **SN-02 · Missing or invalid plugin.json or marketplace.json**. Run the same three commands. Once unregistered, open `~/Library/Application Support/Session Note` in Finder. Rename `marketplace` to an unused name such as `marketplace-saved`. Keep this copy and run the install command again.
+
+If removal fails, stop and keep both folders. After an interrupted update, retry once and check the printed backup location. If you see `Keep the previous files in`, use **Go → Go to Folder** in Finder and paste that exact path. A hidden `.update-*/previous` folder may still hold your files.
 
 ## Development and license
 

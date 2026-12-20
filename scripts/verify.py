@@ -3,7 +3,7 @@ import hashlib
 import json
 import re
 import subprocess
-import sys
+import argparse
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,16 +82,51 @@ subprocess.run(["bash", "-n", "install.sh"], cwd=ROOT, check=True)
 for shell in ("bash", "zsh"):
     for line in (command,public):
         subprocess.run([shell, "-n", "-c", line], check=True)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--public", action="store_true", help="Require anonymous installation and public-facing documentation")
+parser.add_argument("--preview", action="store_true", help="Simulate the documented cutover in memory")
+args = parser.parse_args()
+require(not args.preview or args.public, "--preview requires --public")
+
+# Keep the private beta instructions confined to a replaceable block. Never
+# skip troubleshooting sections or the bilingual release description.
+private_advice = re.compile(
+    r"private-install|private (?:beta|testing|repository|release)|repository is private|"
+    r"host password|personal[- ]access[- ]token|\btokens?\b|\bPAT\b|hidden prompts?|"
+    r"contents:\s*read-only|bash -s private|curl -\S*u github|"
+    r"權杖|私人(?:測試|版|期間|儲存庫)|隱藏提示|公開前無法匿名下載", re.I)
+
+def public_copy(name, text):
+    require(not private_advice.search(text), f"Remove private authentication instructions from {name}")
+
+def install_blocks(doc):
+    section = re.split(r"^## ", doc, flags=re.M)[1]
+    return re.findall(r"```sh\n(.*?)\n```", section, re.S)
+
+if args.public:
+    public_copy("RELEASE.md", tree["RELEASE.md"].decode())
+    if args.preview:
+        wrapper = wrapper.replace("${1:-private}", "${1:-public}")
+    require('case "${1:-public}" in' in wrapper, "Select the public wrapper default")
+
 previous = None
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
-    section = re.split(r"^## ", doc, flags=re.M)[1]
-    blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
+    blocks = install_blocks(doc)
     require(blocks in ([command, public], [public, command], [public], [command]), f"Check the one-line install and update command in {name}")
     require(previous is None or blocks == previous, "README installation instructions differ")
     previous = blocks
-    if "--public" in sys.argv:
-        require(blocks == [public] and '${1:-public}' in wrapper, "Public launch requires anonymous installation by default")
-        require("Enter host password" not in doc and "personal-access-tokens" not in doc, "Remove private authentication instructions")
+    if args.public:
+        if args.preview and command in blocks:
+            start, end = "<!-- private-install -->", "<!-- /private-install -->"
+            require(doc.count(start) == doc.count(end) == 1, f"Check private install markers in {name}")
+            before, _, rest = doc.partition(start)
+            private_section, _, after = rest.partition(end)
+            block = "```sh\n" + public + "\n```"
+            require(block in private_section and command in private_section and "## " not in private_section,
+                    f"Keep both installers inside the private section in {name}")
+            doc = before + block + after
+        require(install_blocks(doc) == [public], f"Use only the anonymous command in {name}")
+        public_copy(name, doc)
     require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

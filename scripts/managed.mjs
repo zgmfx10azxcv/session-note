@@ -3,10 +3,12 @@ import {copyFileSync, lstatSync, mkdirSync, readFileSync,
 import {join, dirname} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {checksums, files} from './runtime.mjs';
-import {withTransaction, marker, isManaged, snapshot, inventory, hasExtras} from './transaction.mjs';
+import {withTransaction, marker, isManaged, snapshot, inventory, hasExtras, archivePrevious} from './transaction.mjs';
 const legacy = 'https://github.com/zgmfx10azxcv/session-note.git';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const conflict = () => { throw new Error('Another source owns local-thread-notes. Its registration was left unchanged. See README.'); };
+
+export const missingSource = 'SN-01: Registered Session Note folder missing. Follow README SN-01 to unregister the dedicated source and reinstall. Keep ThreadNotes.';
 
 function identity(dir) {
   const item = json(join(dir,'.agents/plugins/marketplace.json'));
@@ -41,9 +43,11 @@ export function installManaged({root, base, version, client}) {
     let installedVersion;
     if (present) {
       try { installedVersion = identity(dest); }
-      catch { throw new Error('Cannot identify the managed installation. Keep the folder and see README troubleshooting.'); }
+      catch { throw new Error('SN-02: Cannot identify the managed installation. Check plugin.json and marketplace.json. Back up the marketplace folder and follow README SN-02. Keep ThreadNotes.'); }
     }
     const previous = client.source();
+    if (!present && previous?.marketplaceSource.sourceType === 'local' && previous.root === dest)
+      throw new Error(missingSource);
     const migration = previous?.marketplaceSource.sourceType === 'git';
     if (migration) {
       if (previous.marketplaceSource.source !== legacy || present) conflict();
@@ -84,7 +88,7 @@ export function installManaged({root, base, version, client}) {
         throw new Error('Cannot verify the installed marketplace.');
       // Commit before archiving the previous copy. A crash after the archive
       // rename must not make recovery look for a rollback that no longer exists.
-      save({});
+      save({committed:moved});
     } catch (error) {
       try {
         if (added && !removed) client.removeSource();
@@ -105,10 +109,7 @@ export function installManaged({root, base, version, client}) {
     if (moved) {
       try {
         if (!isDeepStrictEqual(inventory(backup),expected) || hasExtras(backup)) {
-          const saved = join(base,'backup-' + work.slice(-6));
-          if (lstatSync(saved,{throwIfNoEntry:false})) throw new Error('Backup exists');
-          renameSync(backup,saved);
-          console.error('Session Note: Previous files saved in ' + saved);
+          archivePrevious(work);
         }
       } catch {
         preserve();

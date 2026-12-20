@@ -134,9 +134,11 @@ function interrupt(base,version,phase) {
     import fs from 'node:fs';
     import {syncBuiltinESMExports} from 'node:module';
     const [base,version,phase] = process.argv.slice(1);
+    let journalWrites = 0;
     const rename = fs.renameSync;
     fs.renameSync = (source,target) => {
       rename(source,target);
+      if (phase==='commit' && target.endsWith('/.install-lock/state.json') && ++journalWrites===3) process.exit(71);
       if (phase==='gap' && source===join(base,'marketplace')) process.exit(71);
       if (phase==='archive' && target.startsWith(join(base,'backup-'))) process.exit(71);
     };
@@ -194,6 +196,57 @@ test('restore a missing marketplace before the CLI tries to load its manifest',t
   install();
   assert.deepEqual(checksums(dest),checksums(root));
   assert(!existsSync(join(base,'.install-lock')));
+});
+
+for (const legacy of [false,true]) {
+  test('archive and report previous files after a committed interruption, v0.6.17 journal='+legacy,t=>{
+    const {base,dest,install}=setup(t);
+    install();
+    writeFileSync(join(dest,'extra'),'keep');
+    interrupt(base,version,'commit');
+    const state=join(base,'.install-lock/state.json');
+    const {work}=JSON.parse(readFileSync(state));
+    if (legacy) writeFileSync(state,JSON.stringify({work}));
+    const messages=[];
+    t.mock.method(console,'error',m=>messages.push(m));
+    install();
+    install();
+    const saved=join(base,'backup-'+work.slice(-6));
+    assert.equal(readFileSync(join(saved,'extra'),'utf8'),'keep');
+    assert(messages.some(m=>m.includes(saved)));
+    assert(!existsSync(join(base,work,'previous')));
+    assert(!existsSync(state));
+    assert.deepEqual(checksums(dest),checksums(root));
+  });
+}
+
+test('backup name collision keeps both folders and reports the retained path',t=>{
+  const {base,dest,install}=setup(t);
+  install();
+  writeFileSync(join(dest,'extra'),'keep');
+  interrupt(base,version,'commit');
+  const {work}=JSON.parse(readFileSync(join(base,'.install-lock/state.json')));
+  const collision=join(base,'backup-'+work.slice(-6));
+  mkdirSync(collision);
+  writeFileSync(join(collision,'extra'),'unrelated');
+  const messages=[];
+  t.mock.method(console,'error',m=>messages.push(m));
+  install();
+  const original=join(base,work,'previous');
+  assert.equal(readFileSync(join(original,'extra'),'utf8'),'keep');
+  assert.equal(readFileSync(join(collision,'extra'),'utf8'),'unrelated');
+  assert(messages.some(m=>m.includes(original)));
+});
+
+test('missing managed folder and identity errors point to separate repair steps',t=>{
+  const {dest,client,install}=setup(t);
+  install();
+  rmSync(join(dest,manifest));
+  assert.throws(install,/SN-02.*plugin.json.*ThreadNotes/);
+  rmSync(dest,{recursive:true});
+  assert.throws(install,/SN-01.*unregister/i);
+  assert.equal(client.source().root,dest);
+  assert(!existsSync(dest));
 });
 
 test('a crash after archiving old files leaves a committed installation',t=>{

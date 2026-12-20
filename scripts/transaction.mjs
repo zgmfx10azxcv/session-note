@@ -47,6 +47,20 @@ export function snapshot(dir) {
   return checksums(dir,files.filter(name => name !== 'plugins/thread-notes/run.sh' || stat(join(dir,name))));
 }
 
+// The destination is derived solely from the validated journal directory.
+// Never replace an existing backup, even when it is empty.
+function archivePath(work) {
+  return join(work,'..','backup-'+basename(work).slice(-6));
+}
+
+export function archivePrevious(work) {
+  const previous = join(work,'previous');
+  const saved = archivePath(work);
+  if (stat(saved)) throw new Error('Backup exists');
+  renameSync(previous,saved);
+  console.error('Session Note: Previous files saved in ' + saved);
+}
+
 function recover({base,lock,dest,client,identity}) {
   const info = stat(lock);
   if (!info) return;
@@ -79,6 +93,20 @@ function recover({base,lock,dest,client,identity}) {
   const work = join(base,record.work);
   if (!directory(work)) throw new Error(manual);
   const backup = join(work,'previous');
+  // 0.6.17 wrote only {work} at commit. A marked previous directory
+  // distinguishes this case from the initial empty journal. Never search
+  // unrelated staging folders or roll back a completed installation.
+  const legacyCommit = Object.keys(record).length === 1 && stat(backup);
+  if (record.committed === true || legacyCommit) {
+    if (record.before || !isManaged(dest)) throw new Error(manual);
+    if (stat(backup)) {
+      if (!isManaged(backup)) throw new Error(manual);
+      try { archivePrevious(work); }
+      catch { console.error('Session Note: Keep the previous files in ' + backup); }
+    } else if (isManaged(archivePath(work))) {
+      console.error('Session Note: Previous files saved in ' + archivePath(work));
+    }
+  }
   if (record.before && stat(backup)) {
     if (!isManaged(backup) || !isDeepStrictEqual(inventory(backup),record.before)) throw new Error(manual);
     // The CLI loads all registered manifests even for "list". Between the two
