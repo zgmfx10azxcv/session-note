@@ -60,9 +60,18 @@ Use the globe to set the interface and summary languages independently. Both def
 
 ## Privacy and AI usage
 
-Session Note runs on Node.js and stores data locally. In chats where you use notes, the assistant can read the current note and record confirmed progress.
+Session Note automatically creates a SQLite database on your computer the first time you open it in a saved local Codex chat. You don’t need to install or configure SQLite.
 
-Summarizing sends a conversation excerpt to ChatGPT through your signed-in account and counts toward its limits. No separate API key is required. [Read about storage, backup and deletion](PRIVACY.md).
+| System | Default database location |
+| --- | --- |
+| macOS | `~/Library/Application Support/ThreadNotes/notes.sqlite3` |
+| Windows 11 | `%LOCALAPPDATA%\ThreadNotes\notes.sqlite3` |
+
+**Updating or uninstalling the plugin preserves your local notes, revision history, checkbox states and language settings.** [Learn how to back up or delete your data](PRIVACY.md).
+
+In chats where you use Session Note, the assistant can read the current note and record confirmed progress.
+
+Summarizing sends a conversation excerpt to ChatGPT through your signed-in account and counts toward its limits. No separate API key is required.
 
 ## Uninstall
 

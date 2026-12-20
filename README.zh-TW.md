@@ -62,9 +62,18 @@
 
 ## 隱私與 AI 用量
 
-外掛使用 Node.js 執行，資料儲存在本機。在已使用筆記的對話中，助理可讀取當前筆記並記錄已確認的進度。
+首次在已儲存的本機 Codex 對話中開啟「對話筆記」時，外掛會在你的電腦上自動建立 SQLite 資料庫。你不需要另外安裝或設定 SQLite。
 
-「AI 整理」會把對話節錄傳給 ChatGPT，使用你已登入帳號的額度，不必另設 API 金鑰。[查看儲存、備份及刪除方式](PRIVACY.md)。
+| 系統 | 資料庫預設位置 |
+| --- | --- |
+| macOS | `~/Library/Application Support/ThreadNotes/notes.sqlite3` |
+| Windows 11 | `%LOCALAPPDATA%\ThreadNotes\notes.sqlite3` |
+
+**更新或解除安裝外掛都會保留本機筆記、歷史版本、勾選狀態及語言設定。** [查看備份與刪除方式](PRIVACY.md)。
+
+在使用「對話筆記」的對話中，助理可讀取當前筆記並記錄已確認的進度。
+
+「AI 整理」會把對話節錄傳給 ChatGPT，使用你已登入帳號的額度，不必另設 API 金鑰。
 
 ## 解除安裝
 
