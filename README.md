@@ -49,9 +49,10 @@ These v0.7.1 panels were captured on each computer using a local test host and f
 
 Keep a goal and a running work log beside each local Codex conversation. Switch chats to see that chat’s notes. Return to pick up where you left off.
 
-1. **Write a note.** Enter a **Session Goal** and **Working Notes**. Press ⌘S (Ctrl+S on Windows) or wait for the blue dot and **Saved**. The checkbox next to the chat name is saved separately.
-2. **Summarize the conversation.** Select **Summarize** and review the draft. **Add to notes** fills an empty goal and appends to your work log. **Discard** leaves the note unchanged.
-3. **Restore a revision.** Open **History** to compare up to 80 revisions per chat. Restoring a different revision saves it as a new one.
+1. **Pin Session Note.** Select **Show tabs** in the upper-right corner, then open the three-dot menu **(⋯)**. Find **Session Note** and pin it for quick access from the sidebar.
+2. **Write a note.** Enter a **Session Goal** and **Working Notes**. Press ⌘S (Ctrl+S on Windows) or wait for the blue dot and **Saved**. The checkbox next to the chat name is saved separately.
+3. **Summarize the conversation.** Select **Summarize** and review the draft. **Add to notes** fills an empty goal and appends to your work log. **Discard** leaves the note unchanged.
+4. **Restore a revision.** Open **History** to compare up to 80 revisions per chat. Restoring a different revision saves it as a new one.
 
 The title shows the chat name in square brackets. After renaming a chat, select **Refresh**.
 
