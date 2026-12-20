@@ -1,6 +1,6 @@
 # Session Note [![macOS + Windows 11 v0.7.1](docs/images/version.svg)](CHANGELOG.md)
 
-[繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
+⭐️[繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
 
 ## Requirements
 
