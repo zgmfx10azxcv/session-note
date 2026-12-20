@@ -14,6 +14,10 @@ No GitHub account is required. The command downloads and runs the [installer](in
 
 When you see `installed and enabled`, open a local Codex chat in ChatGPT for Mac. Select **+ → Session Note** in the right sidebar.
 
+| Open Session Note in the sidebar | Session Note with an example note |
+| :---: | :---: |
+| <img src="docs/images/sidebar.png" width="300" alt="The Session Note tile (對話筆記) at the top left of the sidebar’s Open section"> | <img src="docs/images/session-note.png" width="300" alt="The open panel in Traditional Chinese, with a saved goal, working notes and the Summarize button"> |
+
 ## What you can do
 
 Keep a goal and a running work log beside each local Codex conversation. Switch chats to see that chat’s notes. Return to pick up where you left off.

@@ -14,6 +14,10 @@
 
 看到 `installed and enabled` 後，請在 ChatGPT Mac 桌面版開啟本機 Codex 對話，從右側「＋」選「對話筆記」。
 
+| 在側邊欄選擇「對話筆記」 | 開啟後的面板（範例筆記） |
+| :---: | :---: |
+| <img src="docs/images/sidebar.png" width="300" alt="側邊欄新分頁的「開啟」區塊，左上角是「對話筆記」"> | <img src="docs/images/session-note.png" width="300" alt="對話筆記面板顯示已儲存的對話目標、工作紀錄和「AI 整理」按鈕"> |
+
 ## 使用方式
 
 每段本機 Codex 對話都有獨立筆記。切換對話時，筆記會跟著切換，回到原對話就能接著做。
