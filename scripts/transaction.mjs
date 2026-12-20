@@ -19,6 +19,29 @@ export function isManaged(dir) {
   return directory(dir) && stat(file)?.isFile() && readFileSync(file,'utf8') === 'thread-notes\n';
 }
 
+// For a marked local installation, hash every surviving runtime file. Missing
+// entries are part of the journal, never accepted in a new or legacy package.
+export function inventory(dir) {
+  const hashes = {};
+  for (const file of files) {
+    try { Object.assign(hashes,checksums(dir,[file])); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
+  }
+  return hashes;
+}
+
+export function hasExtras(dir, prefix='') {
+  for (const name of readdirSync(dir)) {
+    const path = prefix + name;
+    if (path === marker || files.includes(path)) continue;
+    // Only descend through known paths checked by inventory. Never follow links.
+    const child = join(dir,name);
+    if (!files.some(file=>file.startsWith(path+'/')) || !stat(child)?.isDirectory() ||
+        hasExtras(child,path+'/')) return true;
+  }
+  return false;
+}
+
 export function snapshot(dir) {
   // Up to 0.6.12 the manifest launched Node directly.
   return checksums(dir,files.filter(name => name !== 'plugins/thread-notes/run.sh' || stat(join(dir,name))));
@@ -57,8 +80,11 @@ function recover({base,lock,dest,client,identity}) {
   if (!directory(work)) throw new Error(manual);
   const backup = join(work,'previous');
   if (record.before && stat(backup)) {
-    if (!isManaged(backup) || !isDeepStrictEqual(snapshot(backup),record.before)) throw new Error(manual);
-    const reg = client.source();
+    if (!isManaged(backup) || !isDeepStrictEqual(inventory(backup),record.before)) throw new Error(manual);
+    // The CLI loads all registered manifests even for "list". Between the two
+    // renames the local source is absent. Restore only the journaled, verified
+    // copy first, then check registration below before invoking the plugin.
+    const reg = record.git || stat(dest) ? client.source() : null;
     // A Git source still present means unregistering it never completed.
     if (!(record.git && reg?.marketplaceSource.sourceType === 'git')) {
       if (reg && (reg.marketplaceSource.sourceType !== 'local' || reg.root !== dest)) throw new Error(manual);
@@ -73,9 +99,9 @@ function recover({base,lock,dest,client,identity}) {
   if (record.before && record.registered && !stat(backup)) {
     const reg = client.source();
     if (reg && (reg.marketplaceSource.sourceType !== 'local' || reg.root !== dest)) throw new Error(manual);
-    if (!isManaged(dest) || !isDeepStrictEqual(snapshot(dest),record.before)) throw new Error(manual);
+    if (!isManaged(dest) || !isDeepStrictEqual(inventory(dest),record.before)) throw new Error(manual);
     if (!reg) client.addSource(dest);
-    if (record.enabled) client.enable(identity(dest));
+    if (record.enabled && !record.repair) client.enable(identity(dest));
   }
   // Leave any interrupted staging files intact for inspection. Only the
   // installer-owned journal is consumed. The normal retry verifies the result.
@@ -100,7 +126,7 @@ export function withTransaction({base,dest,client,identity},run) {
     mkdirSync(lock,{mode:0o700});
     const work = mkdtempSync(join(base,'.update-'));
     const state = join(lock,'state.json');
-    let keep = false;
+    let keep = false, keepWork = false;
     const save = record => {
       const temp = join(work,'journal.tmp');
       writeFileSync(temp,JSON.stringify({...record,work:basename(work)}),{mode:0o600,flag:'wx'});
@@ -108,12 +134,12 @@ export function withTransaction({base,dest,client,identity},run) {
     };
     try {
       save({});
-      return run({work,save,retain:()=>{keep=true;}});
+      return run({work,save,retain:()=>{keep=true;},preserve:()=>{keepWork=true;}});
     } finally {
       if (!keep) {
         rmSync(state,{force:true});
         rmdirSync(lock);
-        rmSync(work,{recursive:true,force:true});
+        if (!keepWork) rmSync(work,{recursive:true,force:true});
       }
     }
   } finally { db.close(); }

@@ -1,13 +1,13 @@
-# Session Note  [![v0.6.16](docs/images/version.svg)](CHANGELOG.md)
+# Session Note  [![v0.6.17](docs/images/version.svg)](CHANGELOG.md)
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ## Install or update
 
-Paste this line into Terminal on your Mac. Use the same line for future updates. Save your notes and close the panel before updating.
+Paste this line into Terminal on your Mac. Use the same line to update or repair. The script runs only after curl finishes successfully. Save your notes and close the panel before updating.
 
 ```sh
-(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)
+(s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")
 ```
 
 **The private beta prompts twice.** At both `Enter host password` prompts, paste the same [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. The first download fetches the installer from GitHub Raw. The second fetches the plugin. Input stays hidden.
@@ -24,7 +24,7 @@ Updates preserve notes, history, checkboxes and language settings.
 Once the repository is public, this command will work without a GitHub account or token. While private, it returns 404.
 
 ```sh
-(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)
+(s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")
 ```
 
 </details>
@@ -33,7 +33,7 @@ Once the repository is public, this command will work without a GitHub account o
 
 **Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
 
-**v0.6.16 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+**v0.6.17 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
 
 <img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
 
@@ -84,8 +84,10 @@ After unregistering, you can remove `~/Library/Application Support/Session Note/
 | Symptom | Check |
 | --- | --- |
 | Interrupted update | Wait for any running installer to finish. Retry the same command to recover. For an interrupted 0.6.14 or 0.6.15 install, allow 15 minutes. If recovery remains blocked, preserve both Session Note and ThreadNotes under your Library/Application Support and report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). |
+| Missing or damaged files | Retry the command. If the installer can verify the source and version, it replaces the runtime. If the source cannot be identified, keep the folder and report the error. |
+| Previous files saved | When files differ or the folder contains extras, the installer keeps the old folder under `~/Library/Application Support/Session Note/backup-*`. Check it for personal files before removing it. Store your own files outside `marketplace`. |
 | Permission or integrity error | Check free space and write access to your Library. Use your regular account without sudo. If a checksum mismatch persists, stop and follow [Security](SECURITY.md). |
-| Download failed | For 401, 403 or 404, check repository access, token expiry and permission to read repository contents. |
+| Download failed | Check the connection and retry. During private testing, a 401, 403 or 404 may also mean the token expired or lacks access to this repository. |
 | Missing card | Check the local chat and workspace policy. Restart the app. |
 | Server cannot start | Check that ChatGPT is in /Applications and update it. |
 | Missing title or models | The plugin looks for the engine inside `/Applications/ChatGPT.app` or at `/opt/homebrew/bin/codex`. Check sign-in, then refresh. Manual notes work when model discovery fails. |

@@ -3,6 +3,7 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -66,23 +67,31 @@ for name, data in tree.items():
             target = PurePosixPath(name).parent / url
             require(str(target) in tree, f"Missing local link in {name} to {url}")
 
-command = "(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)"
-public = "(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)"
+command = '(s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")'
+public = '(s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")'
 script = tree["install.sh"].decode()
 require(f"  release=v{v}\n" in script, "Wrong release tag")
 pinned = {name: sha for sha, name in re.findall(r"^([0-9a-f]{64})  (.+)$",script,re.M)}
 inputs = {"plugins/thread-notes/run.sh","package.json","scripts/install.sh","scripts/runtime-sha256.json"}
 inputs.update(n for n in tree if n.startswith("scripts/") and n.endswith(".mjs"))
 require(pinned == {name:hashlib.sha256(tree[name]).hexdigest() for name in inputs}, "Run npm run build to refresh the installer hashes")
-require(tree["scripts/github.sh"].decode().splitlines()[-1] == command, "GitHub Raw command mismatch")
+wrapper = tree["scripts/github.sh"].decode()
+require([line.strip() for line in wrapper.splitlines() if "curl " in line] == [command, public], "GitHub Raw command mismatch")
+subprocess.run(["bash", "-n", "scripts/github.sh"], cwd=ROOT, check=True)
 subprocess.run(["bash", "-n", "install.sh"], cwd=ROOT, check=True)
 for shell in ("bash", "zsh"):
     for line in (command,public):
         subprocess.run([shell, "-n", "-c", line], check=True)
+previous = None
 for name in ("README.md", "README.zh-TW.md"):
     doc = tree[name].decode()
     section = re.split(r"^## ", doc, flags=re.M)[1]
     blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
-    require(blocks == [command, public], f"Check the one-line install and update command in {name}")
+    require(blocks in ([command, public], [public, command], [public], [command]), f"Check the one-line install and update command in {name}")
+    require(previous is None or blocks == previous, "README installation instructions differ")
+    previous = blocks
+    if "--public" in sys.argv:
+        require(blocks == [public] and '${1:-public}' in wrapper, "Public launch requires anonymous installation by default")
+        require("Enter host password" not in doc and "personal-access-tokens" not in doc, "Remove private authentication instructions")
     require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

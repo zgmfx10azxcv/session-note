@@ -1,13 +1,13 @@
-# 對話筆記 Session Note  [![v0.6.16](docs/images/version.svg)](CHANGELOG.md)
+# 對話筆記 Session Note  [![v0.6.17](docs/images/version.svg)](CHANGELOG.md)
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
 
 ## 安裝或更新
 
-在 Mac 終端機貼上這一行。安裝和更新都用同一行。更新前請儲存筆記並關閉面板。
+在 Mac 終端機貼上這一行。安裝、更新和修復都用同一行。curl 下載成功後才會執行安裝腳本。更新前請儲存筆記並關閉面板。
 
 ```sh
-(set -o pipefail; curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash -s private)
+(s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")
 ```
 
 **私人測試版會提示兩次。** 看到 `Enter host password` 時，貼上同一個 [GitHub 個人存取權杖](https://github.com/settings/personal-access-tokens/new)並按 Return。第一次用於下載 GitHub Raw 安裝腳本，第二次用於下載外掛。輸入時畫面不會顯示字元。
@@ -24,7 +24,7 @@
 儲存庫公開後，安裝與更新都可用下方指令，不需要 GitHub 帳號或權杖。私人期間會收到 404。
 
 ```sh
-(set -o pipefail; curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh | bash)
+(s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")
 ```
 
 </details>
@@ -33,7 +33,7 @@
 
 在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
 
-**v0.6.16 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+**v0.6.17 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
 
 <img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
 
@@ -76,8 +76,10 @@
 ## 常見問題與移除
 
 - **安裝中斷**　等其他安裝程序結束，再執行同一行。新版會檢查並復原中斷的更新。若 v0.6.14 或 v0.6.15 曾中斷，等 15 分鐘再試。若仍提示無法安全復原，請保留 `~/Library/Application Support/Session Note` 與 `ThreadNotes`，透過 [Issues](https://github.com/zgmfx10azxcv/session-note/issues) 提供版本與去識別化錯誤訊息。
+- **檔案遺失或損壞**　重跑同一行即可重建外掛。若無法確認來源或版本，安裝程式會停止，請保留原資料夾並回報錯誤。
+- **看到 Previous files saved**　檔案有差異或夾帶其他檔案時，舊目錄會保留於 `~/Library/Application Support/Session Note/backup-*`。清理備份前請先確認內容。個人檔案請放在 `marketplace` 以外的位置。
 - **權限或檔案驗證失敗**　確認個人「資源庫」可寫入、磁碟空間足夠，使用一般帳號重試。請勿使用 sudo。若仍顯示檔案不符，停止安裝並依[安全通報說明](SECURITY.md)回報。
-- **下載失敗**　若出現 401、403 或 404，請確認帳號有權限、權杖未到期，且已允許讀取此儲存庫的內容。
+- **下載失敗**　請確認網路後重試。私人測試期間若出現 401、403 或 404，另請確認權杖未到期且具備儲存庫讀取權限。
 - **找不到外掛**　確認使用本機對話，工作區允許外掛。必要時重新啟動 ChatGPT。
 - **無法啟動或載入模型**　確認 ChatGPT 位於「應用程式」且已登入。模型清單無法載入時仍可手動編輯。
 - **來源衝突**　安裝程式不會覆蓋其他來源。若已從本機開發目錄安裝，請依[維護說明](CONTRIBUTING.md)更新。

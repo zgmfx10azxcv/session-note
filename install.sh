@@ -4,7 +4,7 @@ install_session_note() (
   set -euo pipefail
   fail() { printf 'Session Note: %s\n' "$*" >&2; exit 1; }
   [[ "$(uname -s)" == Darwin ]] || fail 'This beta requires macOS.'
-  release=v0.6.16
+  release=v0.6.17
   case "${1:-}" in
     private)
       echo 'Session Note: Enter the same GitHub token again to download the private release.' >&2
@@ -28,13 +28,13 @@ install_session_note() (
   cd "$work/source"
   # Verify the installer, its launcher and runtime manifest before executing them.
   if ! /usr/bin/shasum -a 256 -c - >/dev/null <<'HASHES'
-d706ae427e2040fc14b88612ac9515566f596a0e320a2f3250564cb366e5dc1a  package.json
+843b4e6c069347847373b710edbe5f35d98befba7c90a9745faf2112d94fe8e0  package.json
 bf9c8c4bab78544ac354fc5a4fc6b1830d1faa15554fe67fcb1bf576345af111  plugins/thread-notes/run.sh
-3d72977327516797730dd263bf9bcfb73de08f44171156a47487e9e477ae3122  scripts/runtime-sha256.json
+942009e98418a1a2edb6ee271a313d0ba2d2dac0956469155cbe19f1130ef956  scripts/runtime-sha256.json
 174f86fe83acfc7995f2af2b23fbe1bc55a490afb494946191601272f248fe37  scripts/install.sh
 6148cdd7af41cfa3b1924a48d1a6e099ce1fa2ebc2d0896ea598577428042704  scripts/install.mjs
-2bf7c60900f897d8b8e613c777a1084be23cc42fed5edbd19bd83cb817a62a68  scripts/managed.mjs
-2a259c3dff39594ffe54313d504f119d7c8eea2fa050144905e8470037223650  scripts/transaction.mjs
+919d8f595b650e927fbb17eccca27809757ebe9b23c1f0db55e84dd51f4d4e0d  scripts/managed.mjs
+5421a05ec62d5e579e1c90527394c7bd7c2a630441f6a61dcb8f9fdff3b96d66  scripts/transaction.mjs
 1a36144f94a937de63b6b710b3dc455a2cf3aa9487c2f6a34f2d7adba627ee43  scripts/check.mjs
 b788061fe9371d2fe55748739c79057985b47e892cb1adb19f64f2215536bd30  scripts/runtime.mjs
 HASHES

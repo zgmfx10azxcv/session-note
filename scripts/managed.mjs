@@ -3,7 +3,7 @@ import {copyFileSync, lstatSync, mkdirSync, readFileSync,
 import {join, dirname} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {checksums, files} from './runtime.mjs';
-import {withTransaction, marker, isManaged, snapshot} from './transaction.mjs';
+import {withTransaction, marker, isManaged, snapshot, inventory, hasExtras} from './transaction.mjs';
 const legacy = 'https://github.com/zgmfx10azxcv/session-note.git';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const conflict = () => { throw new Error('Another source owns local-thread-notes. Its registration was left unchanged. See README.'); };
@@ -34,27 +34,35 @@ export function installManaged({root, base, version, client}) {
   const dest = join(base,'marketplace');
   mkdirSync(base, {recursive:true, mode:0o700});
   if (!lstatSync(base).isDirectory() || lstatSync(base).uid !== process.getuid()) conflict();
-  return withTransaction({base,dest,client,identity}, ({work,save,retain}) => {
-    const previous = client.source();
-    const migration = previous?.marketplaceSource.sourceType === 'git';
+  return withTransaction({base,dest,client,identity}, ({work,save,retain,preserve}) => {
     const present = lstatSync(dest,{throwIfNoEntry:false});
     if (present && !isManaged(dest)) conflict();
+    const local = present ? inventory(dest) : null;
+    let installedVersion;
+    if (present) {
+      try { installedVersion = identity(dest); }
+      catch { throw new Error('Cannot identify the managed installation. Keep the folder and see README troubleshooting.'); }
+    }
+    const previous = client.source();
+    const migration = previous?.marketplaceSource.sourceType === 'git';
     if (migration) {
       if (previous.marketplaceSource.source !== legacy || present) conflict();
     } else if (previous && (previous.marketplaceSource.sourceType !== 'local' ||
         !present || realpathSync(previous.root) !== realpathSync(dest))) conflict();
     const prior = migration ? previous.root : present ? dest : null;
-    if (prior && identity(prior).localeCompare(version,'en',{numeric:true}) > 0)
+    if (migration) installedVersion = identity(prior);
+    if (installedVersion && installedVersion.localeCompare(version,'en',{numeric:true}) > 0)
       throw new Error('A newer version is already installed. Refusing to downgrade.');
     const expected = json(join(root,'scripts/runtime-sha256.json'));
     const wasEnabled = previous && client.installed()?.enabled;
-    const before = prior ? snapshot(prior) : null;
+    const before = migration ? snapshot(prior) : local;
+    const repair = !!local && files.some(file=>!local[file]);
     const next = join(work,'next'), backup = join(work,'previous');
     let removed = false, moved = false, added = false, activated = false;
     try {
       stage(root, next, expected);
       if (migration) stage(prior,backup,before,Object.keys(before));
-      save({before,after:expected,registered:!!previous,enabled:!!wasEnabled,git:migration});
+      save({before,after:expected,registered:!!previous,enabled:!!wasEnabled,git:migration,repair});
       if (migration) {
         client.removeSource();
         removed = true;
@@ -74,6 +82,9 @@ export function installManaged({root, base, version, client}) {
           realpathSync(active.root) !== realpathSync(dest) ||
           !isDeepStrictEqual(checksums(dest), expected))
         throw new Error('Cannot verify the installed marketplace.');
+      // Commit before archiving the previous copy. A crash after the archive
+      // rename must not make recovery look for a rollback that no longer exists.
+      save({});
     } catch (error) {
       try {
         if (added && !removed) client.removeSource();
@@ -81,13 +92,28 @@ export function installManaged({root, base, version, client}) {
         if (removed || moved) {
           renameSync(backup,dest);
           if (removed && !added) client.addSource(dest);
-          if (wasEnabled) client.enable(identity(dest));
+          if (wasEnabled && !repair) client.enable(identity(dest));
         }
       } catch (rollback) {
         retain();
         throw new Error(error.message + ' Recovery failed: ' + rollback.message + ' Retained ' + work);
       }
       throw error;
+    }
+    // Only discard a byte-identical, complete copy with no extra entries.
+    // A backup failure must never remove user files or undo a verified install.
+    if (moved) {
+      try {
+        if (!isDeepStrictEqual(inventory(backup),expected) || hasExtras(backup)) {
+          const saved = join(base,'backup-' + work.slice(-6));
+          if (lstatSync(saved,{throwIfNoEntry:false})) throw new Error('Backup exists');
+          renameSync(backup,saved);
+          console.error('Session Note: Previous files saved in ' + saved);
+        }
+      } catch {
+        preserve();
+        console.error('Session Note: Keep the previous files in ' + backup);
+      }
     }
   });
 }

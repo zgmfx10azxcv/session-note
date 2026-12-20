@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {readdirSync, renameSync, utimesSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {symlinkSync, readdirSync, renameSync, utimesSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -131,14 +131,23 @@ function interrupt(base,version,phase) {
   const result = spawnSync(process.execPath,['--input-type=module','-e',`
     import {join} from 'node:path';
     import {installManaged} from './scripts/managed.mjs';
+    import fs from 'node:fs';
+    import {syncBuiltinESMExports} from 'node:module';
     const [base,version,phase] = process.argv.slice(1);
+    const rename = fs.renameSync;
+    fs.renameSync = (source,target) => {
+      rename(source,target);
+      if (phase==='gap' && source===join(base,'marketplace')) process.exit(71);
+      if (phase==='archive' && target.startsWith(join(base,'backup-'))) process.exit(71);
+    };
+    syncBuiltinESMExports();
     const client = {
       source() {
         if (phase==='start') process.exit(71);
         return {root:join(base,'marketplace'),marketplaceSource:{sourceType:'local'}};
       },
       installed:()=>({enabled:true}),
-      enable(){process.exit(71)}
+      enable(){if (phase==='enable') process.exit(71)}
     };
     installManaged({root:process.cwd(),base,version,client});
   `,base,version,phase],{cwd:root,encoding:'utf8'});
@@ -172,6 +181,90 @@ test('interrupted activation restores and re-enables the verified old copy befor
   assert.deepEqual(checksums(dest),checksums(root));
 });
 
+test('restore a missing marketplace before the CLI tries to load its manifest',t=>{
+  const {base,dest,install,client}=setup(t);
+  install();
+  interrupt(base,version,'gap');
+  assert(!existsSync(dest));
+  const source=client.source.bind(client);
+  client.source=()=>{
+    if (!existsSync(join(dest,files[0]))) throw new Error('Missing registered manifest');
+    return source();
+  };
+  install();
+  assert.deepEqual(checksums(dest),checksums(root));
+  assert(!existsSync(join(base,'.install-lock')));
+});
+
+test('a crash after archiving old files leaves a committed installation',t=>{
+  const {base,dest,install}=setup(t);
+  install();
+  writeFileSync(join(dest,'extra'),'saved');
+  interrupt(base,version,'archive');
+  install();
+  const backup=readdirSync(base).find(n=>n.startsWith('backup-'));
+  assert.equal(readFileSync(join(base,backup,'extra'),'utf8'),'saved');
+  assert.deepEqual(checksums(dest),checksums(root));
+});
+
+test('stop on ambiguous identity without overwriting the original',t=>{
+  const {dest,install}=setup(t);
+  install();
+  writeFileSync(join(dest,manifest),'{}');
+  assert.throws(install,/Cannot identify/);
+  assert.equal(readFileSync(join(dest,manifest),'utf8'),'{}');
+});
+
+for (const registered of [true,false]) {
+  test('repair missing runtime and preserve original files, registered='+registered,t=>{
+    const {base,dest,client,install}=setup(t);
+    install();
+    if(!registered) client.removeSource();
+    rmSync(join(dest,'plugins/thread-notes/panel.html'));
+    writeFileSync(join(dest,'plugins/thread-notes/server.cjs'),'damaged');
+    install();
+    assert.deepEqual(checksums(dest),checksums(root));
+    const backup=readdirSync(base).find(n=>n.startsWith('backup-'));
+    assert.equal(readFileSync(join(base,backup,'plugins/thread-notes/server.cjs'),'utf8'),'damaged');
+    assert.equal(client.enabled,version);
+  });
+}
+
+test('keep nested extras outside the active plugin, including symlinks',t=>{
+  const {base,dest,install,temp}=setup(t);
+  install();
+  const extra='plugins/thread-notes/assets/user';
+  mkdirSync(join(dest,extra));
+  writeFileSync(join(dest,extra,'a'),'keep');
+  symlinkSync(temp,join(dest,extra,'link'));
+  install();
+  install();
+  const copies=readdirSync(base).filter(n=>n.startsWith('backup-'));
+  assert.equal(copies.length,1);
+  assert.equal(readFileSync(join(base,copies[0],extra,'a'),'utf8'),'keep');
+  assert(!existsSync(join(dest,extra)));
+});
+
+test('a symlink in a required path cannot trigger automatic repair',t=>{
+  const {dest,install}=setup(t);
+  install();
+  const file='plugins/thread-notes/panel.html';
+  rmSync(join(dest,file));
+  symlinkSync(join(root,file),join(dest,file));
+  assert.throws(install,/symlink/);
+});
+
+test('an interrupted repair never enables the damaged copy',t=>{
+  const {dest,base,install,client}=setup(t);
+  install();
+  rmSync(join(dest,'plugins/thread-notes/panel.html'));
+  interrupt(base,version,'enable');
+  const enable=client.enable.bind(client);
+  client.enable=v=>{assert.deepEqual(checksums(dest),checksums(root));enable(v);};
+  install();
+  assert.equal(client.enabled,version);
+});
+
 test('preserve the backup and journal if recovery cannot verify the files',t=>{
   const {base,dest,install} = setup(t);
   install();
@@ -199,7 +292,7 @@ test('an old empty lock with a single legacy backup recovers after the grace per
   assert.deepEqual(checksums(dest),checksums(root));
 });
 
-// Exercise the exact README pipelines offline. Only the final installer is
+// Exercise the exact README commands offline. Only the final installer is
 // replaced with a marker so CI never modifies a developer's ChatGPT profile.
 function bootstrap(t) {
   const {temp} = setup(t);
@@ -232,7 +325,8 @@ case "$*" in
     if [[ "$MODE" == public ]]; then test "$1" = -qfsSL; else test "$1" = -qfsSu; fi
     if [[ "$FAIL" == raw ]]; then exit 22; fi
     if [[ "$FAIL" == partial ]]; then head -n 10 "$HOME/raw"; exit 18; fi
-    cat "$HOME/raw" ;;
+    cat "$HOME/raw"
+    if [[ "$FAIL" == late ]]; then exit 18; fi ;;
   "-qfsSL --proto =https -u github https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/v${version} -o "*)
     test "$MODE" = private
     cp "$ARCHIVE" "$8" ;;
@@ -244,9 +338,13 @@ esac
 if [[ "$FAIL" == archive && "$*" != *"$raw" ]]; then exit 18; fi
 `,{mode:0o700});
   const readme = readFileSync(join(root,'README.md'),'utf8');
-  const commands = [...readme.matchAll(/^```sh\n([^\n]+)/gm)].map(m=>m[1]);
+  const wrapper = readFileSync(join(root,'scripts/github.sh'),'utf8');
+  const commands = readme.split(/^## /m)[1].split('\n').filter(line=>line.includes('$(curl '));
   return (shell,mode,fail='') => {
-    const result = spawnSync(shell,['-f','-c',commands[mode==='private'?0:1]],{
+    // After public launch only the public line is required in the READMEs.
+    const line = commands.find(c=>c.includes(' -s private') === (mode==='private'));
+    const args = line ? ['-c',line] : ['-c',wrapper,'github.sh',mode];
+    const result = spawnSync(shell,['-f',...args],{
       cwd:root,encoding:'utf8',
       env:{PATH:temp+':/usr/bin:/bin',HOME:temp,TMPDIR:work,MODE:mode,FAIL:fail,MARKER:marker,
         ARCHIVE:join(temp,fail==='mismatch'?'mismatch.tar.gz':fail==='corrupt'?'raw':'fixture.tar.gz')}
@@ -263,7 +361,7 @@ for (const shell of ['zsh','bash']) {
   for (const mode of ['private','public']) {
     test(mode+' GitHub Raw command checks both downloads in '+shell,t=>{
       const run=bootstrap(t);
-      for (const reason of ['raw','partial','archive','corrupt','mismatch']) run(shell,mode,reason);
+      for (const reason of ['raw','partial','late','archive','corrupt','mismatch']) run(shell,mode,reason);
       run(shell,mode);
     });
   }

@@ -91,7 +91,7 @@ export async function withEngine(signal,timeout,run){
   }
   try{
     return await Promise.race([interrupted,(async()=>{
-      await call('initialize',{clientInfo:{name:'local_thread_notes',version:'0.6.16'},capabilities:{experimentalApi:true}});
+      await call('initialize',{clientInfo:{name:'local_thread_notes',version:'0.6.17'},capabilities:{experimentalApi:true}});
       send({method:'initialized'});
       return run({call,complete});
     })()]);

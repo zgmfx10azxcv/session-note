@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.17 · macOS beta
+
+- Restore a verified local marketplace before the CLI loads it after an interrupted directory swap.
+- Repair missing runtime files and retain changed or extra files in a separate local backup.
+- Wait for curl to finish successfully before running the Raw installer, including late transfer errors.
+- Test the private and anonymous commands by mode. Support a public-only README in both languages.
+
 ## 0.6.16 · macOS beta
 
 - Install a tested version from the stable GitHub Raw URL. Check the pinned tag's installer and manifest before running downloaded code.

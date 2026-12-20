@@ -8,7 +8,7 @@
 
 ## At public launch · 取得公開授權後
 
-1. Promote the anonymous command to the top of both READMEs and remove obsolete authentication advice. Update the compatibility wrapper, validators, tests and release notes together. 以匿名指令取代私人說明，保留下載失敗檢查。
+1. Keep only the anonymous installer in both READMEs. Remove private token advice from the installation, troubleshooting and release notes. Change the default in `scripts/github.sh` to `public`. Run `python3 scripts/verify.py --public` and `npm test` before promotion. 兩份 README 只保留免登入指令，移除私人權杖提示，切換相容腳本的預設模式並執行公開版檢查。
 2. In repository settings, protect main and stable against force pushes and deletion, require successful checks before promotion, and restrict tag changes. Protect stable from automatic merges. 設定分支及版本標籤保護，避免未驗證的提交進入 stable。
 3. Enable private vulnerability reporting, secret scanning and push protection where supported. Confirm Dependabot alerts and review workflows for fork approval. 開啟私人漏洞通報、秘密掃描和推送保護，確認安全警示及外部貢獻的工作流程權限。
 4. Without credentials, compare the Raw script with the verified file and test both README commands in clean macOS profiles, including an update and uninstall. 不帶權杖驗證真實下載、安裝、更新及移除，並確認虛構資料保留。
