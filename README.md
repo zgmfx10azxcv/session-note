@@ -2,6 +2,13 @@
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
 
+## Requirements
+
+- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app`. Check that you can use local Codex chats, plugins and the right sidebar.
+- Update ChatGPT for Mac to **26.928.20710** or later and confirm you can use Codex.<br>
+  **You don’t need to install Git, GitHub CLI, Node.js or Codex CLI separately.**
+- Session Note supports local chats on macOS. Windows, mobile, web and cloud-only chats are unsupported.
+
 ## Install or update
 
 Paste this line into Terminal on your Mac. Use the same command to install, update or repair Session Note. Before updating, save your notes and close the panel.
@@ -29,12 +36,6 @@ Keep a goal and a running work log beside each local Codex conversation. Switch 
 The title shows the chat name in square brackets. After renaming a chat, select **Refresh**.
 
 Use the globe to set the interface and summary languages independently. Both default to Auto. Session Note supports English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese.
-
-## Requirements
-
-- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app`. It must support local Codex chats, plugins and the right sidebar. Workspace policies may restrict access.
-- ChatGPT supplies the Codex CLI and Node.js 24+ with SQLite. **No GitHub account and no separate installation of Git, GitHub CLI, Node.js or Codex CLI are required.**
-- This plugin supports local chats on macOS. Windows, mobile, web and cloud-only chats are unsupported.
 
 ## Privacy and AI usage
 

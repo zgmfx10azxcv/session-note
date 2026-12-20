@@ -93,10 +93,15 @@ obsolete = re.compile(
 for name in ("README.md", "README.zh-TW.md", "RELEASE.md", "CHANGELOG.md",
              "docs/images/version.svg", "install.sh", "scripts/install.sh", "scripts/github.sh"):
     require(not obsolete.search(tree[name].decode()), f"Remove obsolete distribution instructions from {name}")
-for name in ("README.md", "README.zh-TW.md"):
+for name, requirements, install in (
+    ("README.md", "Requirements", "Install or update"),
+    ("README.zh-TW.md", "系統需求", "安裝或更新"),
+):
     doc = tree[name].decode()
-    section = re.split(r"^## ", doc, flags=re.M)[1]
-    blocks = re.findall(r"```sh\n(.*?)\n```", section, re.S)
+    sections = re.split(r"^## ", doc, flags=re.M)[1:]
+    headings = [section.partition("\n")[0] for section in sections]
+    require(headings[:2] == [requirements, install], f"Expected requirements then installation in {name}")
+    blocks = re.findall(r"```sh\n(.*?)\n```", sections[1], re.S)
     require(blocks == [public] and doc.count(public) == 1, f"Check the shared install and update command in {name}")
     require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

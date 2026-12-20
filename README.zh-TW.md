@@ -2,6 +2,13 @@
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本說明](RELEASE.md) · [回報安全問題](SECURITY.md)
 
+## 系統需求
+
+- 請將 [ChatGPT Mac 桌面版](https://chatgpt.com/download/) 放在 `/Applications/ChatGPT.app`，確認能使用本機 Codex 對話、外掛和右側面板。
+- 請將 ChatGPT Mac 桌面版更新至 **26.928.20710** 以上，並確認可以使用 Codex。<br>
+  **無需另外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。**
+- 目前支援 macOS 本機對話。Windows、手機、網頁版及純雲端對話尚未支援。
+
 ## 安裝或更新
 
 在 Mac 的「終端機」貼上這一行。安裝、更新和修復都用同一行指令。更新前請先儲存筆記並關閉面板。
@@ -29,12 +36,6 @@
 標題會以 **[對話名稱]** 顯示。對話改名後，按「重新整理」即可更新。
 
 按右上角的地球圖示，可分別設定介面與摘要語言，兩者預設皆為自動。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
-
-## 系統需求
-
-- 請將 [ChatGPT Mac 桌面版](https://chatgpt.com/download/) 放在 `/Applications/ChatGPT.app`，確認能使用本機 Codex 對話、外掛和右側面板。公司工作區可能限制這些功能。
-- 外掛使用 ChatGPT 內附的 Codex CLI 和支援 SQLite 的 Node.js 24 以上版本。**不需要 GitHub 帳號，也免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。**
-- 目前支援 macOS 本機對話。Windows、手機、網頁版及純雲端對話尚未支援。
 
 ## 隱私與 AI 用量
 
