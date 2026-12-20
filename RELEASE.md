@@ -1,15 +1,19 @@
-# Session Note v0.6.18 · macOS beta
+# Session Note v0.6.19 · macOS
 
-[Install or update with one command](README.md). Save your note and close the panel first.
+[Install or update](README.md#install-or-update) with one command in Terminal. Save your notes and close the panel before updating.
 
-The installer now explains how to recover a missing folder (SN-01) or an unreadable installation manifest (SN-02). A retry after an interrupted update moves the previous folder to a visible backup and reports its location. Check the backup before removing it.
+Session Note keeps a goal, a work log and up to 80 revisions for each local Codex conversation in ChatGPT for Mac. Choose the interface and summary languages separately. Review AI summaries before adding them to your notes.
 
-Local checks used ChatGPT for Mac 26.1215.41732 on macOS 27.3 (Apple silicon). Install ChatGPT in /Applications with local Codex chats and plugin support. No extra developer tools are needed. Notes, history, checkboxes and language settings stay on your Mac. Optional AI summaries send a chat excerpt to ChatGPT.
+Updates preserve your notes and preferences. Run the same command again after an interruption. For missing folders or unreadable installation files, follow the [recovery guide](README.md#recover-a-missing-or-unrecognized-installation).
 
-## 對話筆記 v0.6.18 · macOS 測試版
+[Privacy, backup and deletion](PRIVACY.md) · [Security](SECURITY.md)
 
-[安裝與更新共用一行指令](README.zh-TW.md)。更新前請先儲存筆記並關閉面板。
+## 對話筆記 v0.6.19 · macOS
 
-安裝程式會區分目錄遺失（SN-01）與識別檔無法辨識（SN-02），兩種情況各有修復步驟。更新完成後若備份整理中斷，重跑指令會將舊目錄移到可見的備份位置並顯示路徑。清理前請先確認備份內容。
+在「終端機」使用同一行指令[安裝或更新](README.zh-TW.md#安裝或更新)。更新前請先儲存筆記並關閉面板。
 
-本機驗證使用 Apple 矽晶片、macOS 27.3 與 ChatGPT 26.1215.41732。請將支援本機 Codex 對話和外掛的 ChatGPT 放在「應用程式」，免額外安裝開發工具。筆記、歷史、勾選狀態與語言設定留在本機。選用 AI 整理時會將對話節錄傳給 ChatGPT。
+在 ChatGPT Mac 桌面版的本機 Codex 對話中，每段對話都能獨立記錄目標與工作進度，並保留最多 80 個歷史版本。介面與摘要語言可分開設定。AI 整理完成後，可先預覽再決定是否加入筆記。
+
+更新會保留筆記與設定。若更新中斷，重新執行同一行指令即可復原。若安裝目錄遺失或無法辨識，請依[修復指南](README.zh-TW.md#安裝目錄遺失或無法辨識時如何修復)操作。
+
+[隱私、備份與刪除](PRIVACY.md) · [回報安全問題](SECURITY.md)

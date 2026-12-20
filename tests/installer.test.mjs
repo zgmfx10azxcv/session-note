@@ -374,32 +374,25 @@ function bootstrap(t) {
 set -eu
 raw="https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh"
 case "$*" in
-  "-qfsSu github $raw"|"-qfsSL $raw")
-    if [[ "$MODE" == public ]]; then test "$1" = -qfsSL; else test "$1" = -qfsSu; fi
+  "-qfsSL $raw")
     if [[ "$FAIL" == raw ]]; then exit 22; fi
     if [[ "$FAIL" == partial ]]; then head -n 10 "$HOME/raw"; exit 18; fi
     cat "$HOME/raw"
     if [[ "$FAIL" == late ]]; then exit 18; fi ;;
-  "-qfsSL --proto =https -u github https://api.github.com/repos/zgmfx10azxcv/session-note/tarball/v${version} -o "*)
-    test "$MODE" = private
-    cp "$ARCHIVE" "$8" ;;
   "-qfsSL --proto =https https://github.com/zgmfx10azxcv/session-note/archive/refs/tags/v${version}.tar.gz -o "*)
-    test "$MODE" = public
     cp "$ARCHIVE" "$6" ;;
   *) exit 40 ;;
 esac
 if [[ "$FAIL" == archive && "$*" != *"$raw" ]]; then exit 18; fi
 `,{mode:0o700});
-  const readme = readFileSync(join(root,'README.md'),'utf8');
-  const wrapper = readFileSync(join(root,'scripts/github.sh'),'utf8');
-  const commands = readme.split(/^## /m)[1].split('\n').filter(line=>line.includes('$(curl '));
-  return (shell,mode,fail='') => {
-    // After public launch only the public line is required in the READMEs.
-    const line = commands.find(c=>c.includes(' -s private') === (mode==='private'));
-    const args = line ? ['-c',line] : ['-c',wrapper,'github.sh',mode];
+  return (shell,source,fail='') => {
+    const text=readFileSync(join(root,source),'utf8');
+    const entry=source.endsWith('.sh') ? text : text.split(/^## /m)[1].match(/^```sh\n([^\n]+)\n```/m)?.[1];
+    assert.ok(entry,source);
+    const args=['-c',entry];
     const result = spawnSync(shell,['-f',...args],{
       cwd:root,encoding:'utf8',
-      env:{PATH:temp+':/usr/bin:/bin',HOME:temp,TMPDIR:work,MODE:mode,FAIL:fail,MARKER:marker,
+      env:{PATH:temp+':/usr/bin:/bin',HOME:temp,TMPDIR:work,FAIL:fail,MARKER:marker,
         ARCHIVE:join(temp,fail==='mismatch'?'mismatch.tar.gz':fail==='corrupt'?'raw':'fixture.tar.gz')}
     });
     assert.ifError(result.error);
@@ -411,11 +404,11 @@ if [[ "$FAIL" == archive && "$*" != *"$raw" ]]; then exit 18; fi
 }
 
 for (const shell of ['zsh','bash']) {
-  for (const mode of ['private','public']) {
-    test(mode+' GitHub Raw command checks both downloads in '+shell,t=>{
+  for (const source of ['README.md','README.zh-TW.md','scripts/github.sh']) {
+    test(source+' GitHub Raw command checks both downloads in '+shell,t=>{
       const run=bootstrap(t);
-      for (const reason of ['raw','partial','late','archive','corrupt','mismatch']) run(shell,mode,reason);
-      run(shell,mode);
+      for (const reason of ['raw','partial','late','archive','corrupt','mismatch']) run(shell,source,reason);
+      run(shell,source);
     });
   }
 }

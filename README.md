@@ -1,73 +1,42 @@
-# Session Note  [![v0.6.18](docs/images/version.svg)](CHANGELOG.md)
+# Session Note [![macOS v0.6.19](docs/images/version.svg)](CHANGELOG.md)
 
-[繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+[繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
 
 ## Install or update
 
-Paste this line into Terminal on your Mac. Use the same line to update or repair. The script runs only after curl finishes successfully. Save your notes and close the panel before updating.
-
-<!-- private-install -->
-```sh
-(s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")
-```
-
-**The private beta prompts twice.** At both `Enter host password` prompts, paste the same [GitHub personal access token](https://github.com/settings/personal-access-tokens/new) and press Return. The first download fetches the installer from GitHub Raw. The second fetches the plugin. Input stays hidden.
-
-Limit access to this repository with `Contents: Read-only`. Never enter your GitHub account password or put the token in the command.
-
-<details>
-<summary>Public installation and updates (not available during the private beta)</summary>
-
-Once the repository is public, this command will work without a GitHub account or token. While private, it returns 404.
+Paste this line into Terminal on your Mac. Use the same command to install, update or repair Session Note. Before updating, save your notes and close the panel.
 
 ```sh
 (s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")
 ```
 
-</details>
-<!-- /private-install -->
+No GitHub account is required. The command downloads and runs the [installer](install.sh) from `stable`. Review the script before running it. It checks the release files before installation. Updates preserve notes, history, checkboxes and language settings.
 
-Only run this if you trust the project. The [installer](install.sh) on `stable` downloads a tested release and verifies its files. When you see `installed and enabled`, open a local Codex chat and select **+ → Session Note** in the right sidebar. [Try it in one minute](#try-it-in-one-minute)
+When you see `installed and enabled`, open a local Codex chat in ChatGPT for Mac. Select **+ → Session Note** in the right sidebar.
 
-Updates preserve notes, history, checkboxes and language settings.
+## What you can do
 
-## About Session Note
+Keep a goal and a running work log beside each local Codex conversation. Switch chats to see that chat’s notes. Return to pick up where you left off.
 
-**Keep a goal and a running work log beside each local Codex conversation in ChatGPT for Mac.** Return to the same chat to pick up where you left off.
+1. **Write a note.** Enter a **Session Goal** and **Working Notes**. Press ⌘S or wait for the blue dot and **Saved**. The checkbox next to the chat name is saved separately.
+2. **Summarize the conversation.** Select **Summarize** and review the draft. **Add to notes** fills an empty goal and appends to your work log. **Discard** leaves the note unchanged.
+3. **Restore a revision.** Open **History** to compare up to 80 revisions per chat. Restoring a different revision saves it as a new one.
 
-**v0.6.18 · macOS beta** · Independent community plugin. The plugin runs a local Node.js process. It has no developer-operated backend.
+The title shows the chat name in square brackets. After renaming a chat, select **Refresh**. Hover over the save time to see the date. Times use the local 24-hour clock.
 
-<img src="docs/images/session-note.png" width="315" alt="Light panel with a workshop venue goal and notes about checking seating capacity"> <img src="docs/images/session-note-zh-TW.png" width="315" alt="Traditional Chinese panel in dark mode with the same example">
+Use the globe to set the interface and summary languages independently. Both default to Auto. Session Note supports English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese.
 
-*Sample notes in a test window. ChatGPT supplies the surrounding tabs.*
+## Requirements
 
-## What you need
+- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app`. It must support local Codex chats, plugins and the right sidebar. Workspace policies may restrict access.
+- ChatGPT supplies the Codex CLI and Node.js 24+ with SQLite. **No separate installation of Git, GitHub CLI, Node.js or Codex CLI is required.**
+- This plugin supports local chats on macOS. Windows, mobile, web and cloud-only chats are unsupported.
 
-- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app` with access to local Codex chats, plugins and the right sidebar. Workspace policy can restrict these features.
-- macOS supplies the shell and download tools. ChatGPT supplies Codex CLI and Node.js 24+ with SQLite. **No separate installation of Git, GitHub CLI, Node.js or Codex CLI is required.**
-- Local verification used Apple silicon, macOS 27.3 and ChatGPT 26.1215.41732. Automated tests also cover Node.js 24 and 26 on macOS 15 and the latest GitHub macOS runner. Other desktop builds have not been individually verified.
+## Privacy and AI usage
 
-This beta targets local chats on Mac. Windows, mobile, web and cloud-only chats are outside the supported setup. Prebuilt files are included. No npm install or API key is needed to use the plugin. AI summaries require a signed-in ChatGPT account, an available model and internet access.
+Notes are stored on your Mac. Session Note runs a local Node.js process and has no developer-operated backend. In chats where you use notes, the assistant can read the current note and record confirmed progress.
 
-## Try it in one minute
-
-1. Open a saved local Codex chat. In the right sidebar, select **+ → Session Note**. Restart ChatGPT when convenient if the card is missing.
-2. Type a **Session Goal** and **Working Notes**. Press ⌘S or wait for **Saved**.
-3. Open another chat to see its own note. Return to the first chat to check your work. **History** keeps up to 80 revisions. Restoring adds a new revision.
-
-The checkbox to the left of the heading is saved separately for each chat. Checking it leaves the note text and version history unchanged. When a new chat has no readable history yet, the editor stays available while the panel retries in the background.
-
-The first row shows the checkbox and the chat name in bold square brackets, such as `[Workshop venue planning]`. An unnamed chat shows **Session Note**. The second row shows the save status and time on the left, with refresh, history and language controls on the right. The header and version history use local 24-hour time. Hover over the save time to see the date. Select **Refresh** after renaming it. The globe lets you set the interface and summary languages independently. Both start on Auto. English, Traditional Chinese, Simplified Chinese, Japanese, Korean, French, German, Spanish, Italian and Brazilian Portuguese are built in.
-
-**Summarize** sends a conversation excerpt to ChatGPT and uses your account limits. Check the draft. **Add to notes** fills a blank goal and appends to Working Notes. **Discard** leaves the note untouched. In a chat already using notes, the assistant can also read and record confirmed progress using the note tools. [See the data flow and deletion instructions](PRIVACY.md).
-
-### Example workflow
-
-1. Set the goal to “Choose a venue for the workshop”. Add “Check the seating capacity” to Working Notes and wait for **Saved**.
-2. Select **Summarize** to preview a draft. Choose **Discard** to leave the editor unchanged, or **Add to notes** to append it. The example uses a simulated Demo model.
-3. Open **History** to compare a previous revision. **Back to notes** leaves the current note intact. **Restore** saves the selected text as a new revision if it differs.
-
-<img src="docs/images/preview.png" width="315" alt="Summary preview with Discard and Add to notes controls">
+Summarizing sends a conversation excerpt to ChatGPT and counts toward your account limits. It requires internet access, sign-in and an available model. No separate API key is required. [Read about storage, backup and deletion](PRIVACY.md).
 
 ## Uninstall
 
@@ -85,7 +54,7 @@ After unregistering, you can remove `~/Library/Application Support/Session Note/
 
 | Symptom | Check |
 | --- | --- |
-| Interrupted update | Wait for any running installer to finish. Retry the same command to recover. For an interrupted 0.6.14 or 0.6.15 install, allow 15 minutes. If recovery remains blocked, preserve both Session Note and ThreadNotes under your Library/Application Support and report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). |
+| Interrupted update | Wait for any running installer to finish. Retry the same command to recover. If the installer asks you to wait 15 minutes, retry after that interval. If recovery remains blocked, preserve both Session Note and ThreadNotes under your Library/Application Support and report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). |
 | Missing or damaged files | Retry the command. If the installer can verify the source and version, it replaces the runtime. For SN-01 or SN-02, see the recovery steps below. |
 | Previous files saved | When files differ or the folder contains extras, the installer keeps the old folder under `~/Library/Application Support/Session Note/backup-*`. Check it for personal files before removing it. Store your own files outside `marketplace`. |
 | Permission or integrity error | Check free space and write access to your Library. Use your regular account without sudo. If a checksum mismatch persists, stop and follow [Security](SECURITY.md). |

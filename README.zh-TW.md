@@ -1,75 +1,44 @@
-# 對話筆記 Session Note  [![v0.6.18](docs/images/version.svg)](CHANGELOG.md)
+# 對話筆記 Session Note [![macOS v0.6.19](docs/images/version.svg)](CHANGELOG.md)
 
-[English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本紀錄](CHANGELOG.md) · [回報安全問題](SECURITY.md)
+[English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本說明](RELEASE.md) · [回報安全問題](SECURITY.md)
 
 ## 安裝或更新
 
-在 Mac 終端機貼上這一行。安裝、更新和修復都用同一行。curl 下載成功後才會執行安裝腳本。更新前請儲存筆記並關閉面板。
-
-<!-- private-install -->
-```sh
-(s=$(curl -qfsSu github https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash -s private <<<"$s")
-```
-
-**私人測試版會提示兩次。** 看到 `Enter host password` 時，貼上同一個 [GitHub 個人存取權杖](https://github.com/settings/personal-access-tokens/new)並按 Return。第一次用於下載 GitHub Raw 安裝腳本，第二次用於下載外掛。輸入時畫面不會顯示字元。
-
-建議只授權此儲存庫的 `Contents: Read-only`。請勿輸入 GitHub 帳號密碼，也不要把權杖寫進指令。
-
-<details>
-<summary>公開後使用的免登入指令（目前尚未開放）</summary>
-
-儲存庫公開後，安裝與更新都可用下方指令，不需要 GitHub 帳號或權杖。私人期間會收到 404。
+在 Mac 的「終端機」貼上這一行。安裝、更新和修復都用同一行指令。更新前請先儲存筆記並關閉面板。
 
 ```sh
 (s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")
 ```
 
-</details>
-<!-- /private-install -->
+不需要 GitHub 帳號。指令會從 `stable` 下載並執行[安裝腳本](install.sh)，請先確認腳本內容。安裝程式會核對版本檔案，更新時保留筆記、歷史、勾選狀態及語言設定。
 
-請先確認信任此專案。指令會執行 `stable` 的[安裝腳本](install.sh)，下載通過測試的版本並核對檔案。看到 `installed and enabled` 後，開啟本機 Codex 對話，從右側「＋」選「對話筆記」。[第一次使用](#第一次使用)
+看到 `installed and enabled` 後，請在 ChatGPT Mac 桌面版開啟本機 Codex 對話，從右側「＋」選「對話筆記」。
 
-更新會保留筆記、歷史、勾選狀態和語言設定。
+## 使用方式
 
-## 關於對話筆記
+每段本機 Codex 對話都有獨立筆記。切換對話時，筆記會跟著切換，回到原對話就能接著做。
 
-在 ChatGPT Mac 桌面版的本機 Codex 對話旁，記下這次想做的事、已完成的工作和下一步。每段對話有獨立筆記，回到原對話就能接著做。
+1. **記下目標與進度。** 填寫「對話目標」和「工作紀錄」，按 ⌘S 或等到藍點旁顯示「已儲存」。對話名稱旁的核取方框會獨立儲存。
+2. **用 AI 整理對話。** 按「AI 整理」預覽摘要。選「加入筆記」會補上空白的目標，並把摘要附加到工作紀錄。選「捨棄」會保留原文。
+3. **查看與還原歷史。** 每段對話最多保留 80 個版本。打開「歷史」就能比對內容，還原不同的內容會新增一版。
 
-**v0.6.18 · macOS 測試版**。這是社群外掛，會在你的 Mac 上執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。
+標題會以 **[對話名稱]** 顯示。對話改名後，按「重新整理」即可更新。儲存時間與歷史紀錄採本機 24 小時制，將游標移到儲存時間上可查看日期。
 
-<img src="docs/images/session-note-zh-TW.png" width="315" alt="深色模式的對話目標和工作紀錄"> <img src="docs/images/languages.png" width="315" alt="介面使用繁體中文，摘要選擇日文">
-
-圖片取自測試面板，使用虛構的工作坊範例。
+按右上角的地球圖示，可分別設定介面與摘要語言，兩者預設皆為自動。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
 
 ## 系統需求
 
-- 請將 [ChatGPT 桌面版](https://chatgpt.com/download/) 放在 `/Applications/ChatGPT.app`，確認能使用本機 Codex 對話與右側外掛。公司工作區可能限制此功能。
-- 使用 macOS 內建工具與 ChatGPT 內附的 Codex CLI、支援 SQLite 的 Node.js 24 以上版本。**免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。**
-- 本機驗證環境為 Apple 矽晶片、macOS 27.3、ChatGPT 26.1215.41732。自動化測試另涵蓋 macOS 15 與 GitHub 最新 macOS 執行環境的 Node.js 24、26。其他桌面版組合未逐一驗證。
+- 請將 [ChatGPT Mac 桌面版](https://chatgpt.com/download/) 放在 `/Applications/ChatGPT.app`，確認能使用本機 Codex 對話、外掛和右側面板。公司工作區可能限制這些功能。
+- 外掛使用 ChatGPT 內附的 Codex CLI 和支援 SQLite 的 Node.js 24 以上版本。**免額外安裝 Git、GitHub CLI、Node.js 或 Codex CLI。**
+- 目前支援 macOS 本機對話。Windows、手機、網頁版及純雲端對話尚未支援。
 
-目前支援 Mac 本機對話。Windows、網頁版、手機及純雲端對話尚未支援。已附編譯好的外掛，使用者不用跑 npm 或設定 API 金鑰。AI 整理需要網路、已登入的 ChatGPT 帳號及可用模型。
+## 隱私與 AI 用量
 
-## 第一次使用
+筆記儲存在你的 Mac。外掛在本機執行 Node.js 程式，開發者沒有架設接收筆記的伺服器。在已使用筆記的對話中，助理可讀取當前筆記並記錄已確認的進度。
 
-1. 打開一段已儲存的本機 Codex 對話，從右側「＋」選「對話筆記」。外掛管理清單會顯示英文名稱 Session Note。
-2. 填入「對話目標」及「工作紀錄」，等到顯示「已儲存」或按 ⌘S。
-3. 切換到其他對話，再回到原對話確認筆記。「歷史」最多保留 80 個版本，還原會新增一版。
+「AI 整理」會把對話節錄傳給 ChatGPT，使用你的帳號額度。使用時需連網、登入 ChatGPT 並有可用模型，不必另設 API 金鑰。[查看儲存、備份及刪除方式](PRIVACY.md)。
 
-標題左側的核取方框會依對話分別記住勾選狀態。勾選或取消都不會修改筆記內容或新增版本。新對話還沒有可讀取的紀錄時，可以先寫筆記，面板會在背景重試。
-
-第一行顯示核取方框與粗體對話名稱，例如 **[工作坊場地規劃]**。未命名時顯示「對話筆記」。第二行左側顯示儲存狀態和時間，右側依序是重新整理、歷史版本與語言設定。標題列和歷史版本都使用本機 24 小時制。將游標停在儲存時間上即可查看日期。對話改名後按「重新整理」即可更新。右上角地球圖示可分開設定介面和摘要語言，預設都會自動判斷。支援繁中、簡中、英文、日文、韓文、法文、德文、西班牙文、義大利文及巴西葡萄牙文。
-
-按「AI 整理」會把目前對話的節錄送給 ChatGPT，使用你的帳號額度。確認預覽後按「加入筆記」，摘要會附加到工作紀錄，空白的目標也會一併填入。選「捨棄」會保留原筆記。已使用筆記的對話中，助理也能透過工具讀取或記錄已確認的進度。[查看資料流向及刪除方式](PRIVACY.md)。
-
-### 跟著操作一次
-
-1. 「對話目標」填入「確認工作坊的場地」，在「工作紀錄」寫下「預約前先確認座位數」，等到顯示「已儲存」。
-2. 按「AI 整理」看預覽。「捨棄」會保留原文，「加入筆記」會把摘要附加在工作紀錄後面。下圖使用模擬的 Demo 模型。
-3. 打開「歷史」查看前一版。「回到筆記」保留目前內容，「還原」會把選取的內容存成新版本。內容相同時不重複存檔。
-
-<img src="docs/images/preview.png" width="315" alt="英文介面的摘要預覽，可捨棄或加入筆記">
-
-### 遇到儲存或切換問題
+## 儲存與切換問題
 
 - **編輯衝突**　依畫面提示逐欄選擇要保留的文字。選「使用已儲存的版本」仍會保留其他欄位的修改。
 - **對話已切換**　外掛偵測到對話改變時會清空舊畫面。請在目標對話重新開啟面板。
@@ -77,7 +46,7 @@
 
 ## 常見問題與移除
 
-- **安裝中斷**　等其他安裝程序結束，再執行同一行。新版會檢查並復原中斷的更新。若 v0.6.14 或 v0.6.15 曾中斷，等 15 分鐘再試。若仍提示無法安全復原，請保留 `~/Library/Application Support/Session Note` 與 `ThreadNotes`，透過 [Issues](https://github.com/zgmfx10azxcv/session-note/issues) 提供版本與去識別化錯誤訊息。
+- **安裝中斷**　等其他安裝程序結束，再執行同一行。若安裝程式提示需等候 15 分鐘，請等候後再試。若仍提示無法安全復原，請保留 `~/Library/Application Support/Session Note` 與 `ThreadNotes`，透過 [Issues](https://github.com/zgmfx10azxcv/session-note/issues) 提供版本與去識別化錯誤訊息。
 - **檔案遺失或損壞**　重跑同一行即可重建外掛。若出現 SN-01 或 SN-02，請依下方修復步驟操作。
 - **看到 Previous files saved**　檔案有差異或夾帶其他檔案時，舊目錄會保留於 `~/Library/Application Support/Session Note/backup-*`。清理備份前請先確認內容。個人檔案請放在 `marketplace` 以外的位置。
 - **權限或檔案驗證失敗**　確認個人「資源庫」可寫入、磁碟空間足夠，使用一般帳號重試。請勿使用 sudo。若仍顯示檔案不符，停止安裝並依[安全通報說明](SECURITY.md)回報。

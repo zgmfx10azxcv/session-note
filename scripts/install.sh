@@ -3,7 +3,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd -P)"
 fail() { printf 'Session Note: %s\n' "$*" >&2; exit 1; }
-[[ "$(uname -s)" == Darwin ]] || fail "This beta supports macOS only."
+[[ "$(uname -s)" == Darwin ]] || fail "Session Note requires macOS."
 source "$root/plugins/thread-notes/run.sh"
 case "${1:-}" in
   --managed) runtime="$(session_note_node --bundled)" ;;
