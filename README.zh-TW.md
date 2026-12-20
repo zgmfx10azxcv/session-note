@@ -1,4 +1,4 @@
-# 對話筆記 Session Note [![macOS + Windows 11 v0.7.0](docs/images/version.svg)](CHANGELOG.md)
+# 對話筆記 Session Note [![macOS + Windows 11 v0.7.1](docs/images/version.svg)](CHANGELOG.md)
 
 [English](README.md) · [隱私與資料管理](PRIVACY.md) · [版本說明](RELEASE.md) · [回報安全問題](SECURITY.md)
 
@@ -6,12 +6,12 @@
 
 - 使用最新版 [ChatGPT 桌面版](https://chatgpt.com/download/)，確認能開啟本機 Codex 對話、外掛與右側面板。僅支援本機對話。
 - **macOS**　ChatGPT 26.928.20710 以上，安裝在 `/Applications/ChatGPT.app`。
-- **Windows 11 x64**　使用原生桌面版（套件 `OpenAI.Codex`），需允許執行本機 PowerShell 指令碼。
+- **Windows 11 x64**　使用原生桌面版（套件 `OpenAI.Codex`），需允許 Windows PowerShell 5.1 執行本機指令碼。已在 ChatGPT 26.1215.5372.0 驗證。
 - 兩個平台均使用應用程式內附的 Node.js 24 以上版本（含 SQLite）與 Codex CLI。**不用另裝 WSL、Node.js、Codex CLI、Git 或 GitHub CLI。**
 
 ## 安裝或更新
 
-依系統選一行，安裝、更新與修復都用同一行。更新前先儲存筆記，關閉面板。請用一般使用者帳號執行。
+依系統選一行，安裝、更新與修復都用同一行。更新前先儲存筆記並關閉面板。請用一般使用者帳號執行。
 
 ### macOS 終端機
 
@@ -27,17 +27,31 @@
 
 指令會從 `stable` 下載並執行安裝程式。執行前可先檢查 [macOS 腳本](install.sh)或 [Windows 腳本](install.ps1)。安裝程式會驗證檔案，更新保留筆記、歷史、勾選狀態及語言設定。
 
-看到 `installed and enabled` 後，重新啟動 ChatGPT，在本機 Codex 對話的右側按「＋」選「對話筆記」。下圖以 macOS 為例。
+安裝程式會啟動外掛並檢查回應。看到 `installed and enabled` 後，重新啟動 ChatGPT，開啟本機 Codex 對話。
 
-| 在側邊欄選擇「對話筆記」 | 開啟後的面板（範例筆記） |
+- **macOS**　在右側欄按「＋」，選「對話筆記」。
+- **Windows 11**　按右上角的「顯示分頁」，在「更多工具與捷徑選項」選「對話筆記」。英文介面顯示為 **Session Note**。
+
+### 面板畫面
+
+以下是兩台電腦透過本機測試程式擷取的 v0.7.1 外掛面板。內容為範例對話，兩個平台都支援明暗主題及語言切換。
+
+| macOS · 繁體中文 | Windows 11 · English |
 | :---: | :---: |
-| <img src="docs/images/sidebar.png" width="300" alt="側邊欄新分頁的「開啟」區塊，左上角是「對話筆記」"> | <img src="docs/images/session-note.png" width="300" alt="對話筆記面板顯示已儲存的對話目標、工作紀錄和「AI 整理」按鈕"> |
+| <img src="docs/images/session-note.png" width="340" alt="macOS 淺色面板，週末攝影展的目標、工作紀錄與 AI 整理按鈕"> | <img src="docs/images/windows.png" width="340" alt="Windows 11 深色面板，攝影展的工作紀錄與 Summarize 按鈕"> |
+
+<details>
+<summary>查看 macOS 側邊欄入口</summary>
+
+<img src="docs/images/sidebar.png" width="300" alt="在側邊欄新分頁的開啟區塊選擇對話筆記">
+
+</details>
 
 ## 使用方式
 
 每段本機 Codex 對話都有獨立筆記。切換對話時，筆記會跟著切換，回到原對話就能接著做。
 
-1. **記下目標與進度。** 填寫「對話目標」和「工作紀錄」，按 ⌘S（Windows 用 Ctrl+S） 或等到藍點旁顯示「已儲存」。對話名稱旁的核取方框會獨立儲存。
+1. **記下目標與進度。** 填寫「對話目標」和「工作紀錄」，按 ⌘S（Windows 用 Ctrl+S）或等到藍點旁顯示「已儲存」。對話名稱旁的核取方框會獨立儲存。
 2. **用 AI 整理對話。** 按「AI 整理」預覽摘要。選「加入筆記」會補上空白的目標，並把摘要附加到工作紀錄。選「捨棄」會保留原文。
 3. **查看與還原歷史。** 每段對話最多保留 80 個版本。打開「歷史」就能比對內容，還原不同的內容會新增一版。
 
@@ -80,6 +94,8 @@ $cli = Join-Path (Get-AppxPackage OpenAI.Codex).InstallLocation 'app\resources\c
 
 ## 常見問題
 
+- **SN-03 · Windows 無法執行本機指令碼**　請確認暫存資料夾可寫入，在 Windows PowerShell 5.1 執行 `Get-ExecutionPolicy -List` 查看限制。若組織限制指令碼，請聯絡系統管理員。安裝程式不會變更執行原則。
+- **SN-04 · 外掛未能啟動**　確認桌面版已更新。關閉 ChatGPT，檢查本機腳本執行權限，再執行安裝指令。若顯示 `Recovery failed`，請保留畫面列出的資料夾，不要手動刪除復原紀錄。
 - **下載或驗證失敗**　舊版仍保留。檢查網路、磁碟空間與寫入權限。若雜湊不符持續發生，請停止並參閱[安全說明](SECURITY.md)。
 - **更新中斷或檔案被占用**　先等其他安裝程序結束，關閉 ChatGPT，再執行原指令。安裝程式會嘗試復原。若提示等候 15 分鐘，請等候後再試。舊檔有差異或額外檔案時，會保存在安裝目錄的 `backup-*`。
 - **找不到外掛或模型**　確認應用程式已更新、登入且允許外掛，重新啟動後再按「重新整理」。Windows 若禁止執行腳本，請洽系統管理員。無法取得模型時仍能手動記錄。

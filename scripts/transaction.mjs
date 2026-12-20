@@ -62,6 +62,21 @@ export function archivePrevious(work) {
   console.error('Session Note: Previous files saved in ' + saved);
 }
 
+// Older journals recorded only the enabled flag. Do not infer an uninstall
+// from an absent field. Never activate an incomplete backup.
+export function restorePlugin(client,record,version) {
+  if (record.installed===false) return client.uninstall();
+  if (record.repair) {
+    if (record.installed && !record.enabled && client.installed()?.enabled)
+      client.disable(client.installed().version);
+    return;
+  }
+  if (record.enabled || record.installed) {
+    client.enable(version);
+    if (!record.enabled) client.disable(version);
+  }
+}
+
 function recover({base,lock,dest,client,identity}) {
   const info = stat(lock);
   if (!info) return;
@@ -108,8 +123,8 @@ function recover({base,lock,dest,client,identity}) {
   } else if (keys.length !== 1) {
     if (!hashes(record.after) || (record.before !== null && !hashes(record.before)) ||
         typeof record.registered !== 'boolean' || typeof record.enabled !== 'boolean' ||
-        keys.some(key=>!['work','before','after','registered','enabled','git','repair'].includes(key)) ||
-        ['git','repair'].some(key=>key in record && typeof record[key] !== 'boolean'))
+        keys.some(key=>!['work','before','after','registered','installed','enabled','git','repair'].includes(key)) ||
+        ['installed','git','repair'].some(key=>key in record && typeof record[key] !== 'boolean'))
       throw new Error(manual);
   }
   // 0.6.17 wrote only {work} at commit. A marked previous directory
@@ -148,7 +163,7 @@ function recover({base,lock,dest,client,identity}) {
     if (reg && (reg.marketplaceSource.sourceType !== 'local' || reg.root !== dest)) throw new Error(manual);
     if (!isManaged(dest) || !isDeepStrictEqual(inventory(dest),record.before)) throw new Error(manual);
     if (!reg) client.addSource(dest);
-    if (record.enabled && !record.repair) client.enable(identity(dest));
+    restorePlugin(client,record,identity(dest));
   }
   // Leave any interrupted staging files intact for inspection. Only the
   // installer-owned journal is consumed. The normal retry verifies the result.

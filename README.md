@@ -1,4 +1,4 @@
-# Session Note [![macOS + Windows 11 v0.7.0](docs/images/version.svg)](CHANGELOG.md)
+# Session Note [![macOS + Windows 11 v0.7.1](docs/images/version.svg)](CHANGELOG.md)
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
 
@@ -6,7 +6,7 @@
 
 - Use the latest [ChatGPT desktop app](https://chatgpt.com/download/) with access to local Codex chats, plugins and the right sidebar. Only local chats are supported.
 - **macOS** requires ChatGPT 26.928.20710 or later in `/Applications/ChatGPT.app`.
-- **Windows 11 x64** requires the native desktop package (`OpenAI.Codex`) and permission to run local PowerShell scripts.
+- **Windows 11 x64** requires the native desktop package (`OpenAI.Codex`) and permission to run local scripts in Windows PowerShell 5.1. Verified with ChatGPT 26.1215.5372.0.
 - Both platforms use the bundled Node.js 24+ with SQLite and Codex CLI. **No separate WSL, Node.js, Codex CLI, Git or GitHub CLI installation is needed.**
 
 ## Install or update
@@ -27,11 +27,25 @@ Use the same line for installation, updates and repairs. Save your notes and clo
 
 Review the [macOS script](install.sh) or [Windows script](install.ps1) before running it. The command runs the installer from `stable`. It verifies release files and preserves notes, history, checkboxes and language settings.
 
-After `installed and enabled`, restart ChatGPT. In a local Codex chat, select **+ → Session Note** in the right sidebar. Screenshots show macOS.
+The installer checks that the plugin starts and responds. After `installed and enabled`, restart ChatGPT and open a local Codex chat.
 
-| Open Session Note in the sidebar | Session Note with an example note |
+- **macOS** — Select **+ → Session Note** in the right sidebar.
+- **Windows 11** — Select **Show tabs** at the top right, then look for **Session Note** under more tools and shortcuts.
+
+### Panel screenshots
+
+These v0.7.1 panels were captured on each computer using a local test host and fictional chats. Both platforms support light and dark themes and all interface languages.
+
+| macOS · Traditional Chinese | Windows 11 · English |
 | :---: | :---: |
-| <img src="docs/images/sidebar.png" width="300" alt="The Session Note tile (對話筆記) at the top left of the sidebar’s Open section"> | <img src="docs/images/session-note.png" width="300" alt="The open panel in Traditional Chinese, with a saved goal, working notes and the Summarize button"> |
+| <img src="docs/images/session-note.png" width="340" alt="Light macOS panel with a photo exhibition goal, working notes and the summary button"> | <img src="docs/images/windows.png" width="340" alt="Dark Windows 11 panel showing the photo exhibition work log and Summarize button"> |
+
+<details>
+<summary>Where to find Session Note in the macOS sidebar</summary>
+
+<img src="docs/images/sidebar.png" width="300" alt="Select the Session Note tile (對話筆記) under Open in a new sidebar tab">
+
+</details>
 
 ## What you can do
 
@@ -80,6 +94,8 @@ After unregistering, you can remove the `marketplace` subfolder of the installat
 
 ## Troubleshooting
 
+- **SN-03 · Local Windows scripts cannot run.** Check write access to your temporary folder and inspect `Get-ExecutionPolicy -List` in Windows PowerShell 5.1. Ask your administrator about any restrictions. The installer never changes script policy.
+- **SN-04 · The plugin did not start.** Update and close ChatGPT, check local script permissions and retry. If you see `Recovery failed`, keep the printed path and recovery journal.
 - **Download or verification failed.** The previous version stays in place. Check connectivity, disk space and permissions. If a checksum mismatch persists, stop and follow [Security](SECURITY.md).
 - **Interrupted update or locked files.** Wait for other installers to finish, close ChatGPT and retry the same command for automatic recovery. If prompted to wait 15 minutes, retry after that interval. Changed files or extra entries are preserved under `backup-*` in the installation directory.
 - **Missing card or models.** Check app updates, sign-in and workspace policy. Restart the app and select **Refresh**. If Windows blocks local scripts, contact your administrator. Manual notes work without model discovery.

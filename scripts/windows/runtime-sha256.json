@@ -1,10 +1,10 @@
 {
   ".agents/plugins/marketplace.json": "b8c55953813723430929c24e2d606ac840a6592fb551f21e1b12876c6f50edf2",
   "LICENSE": "9df164c91d7ba62ef1603cd79c86a4b09be46ab15a8fed439ea72d7b704126f4",
-  "plugins/thread-notes/plugin.json": "d1bebbc0513d1a5faa25e12868bead8c5f17427e5258535a232f4b55d9c47b52",
+  "plugins/thread-notes/plugin.json": "811be5e7479cefadb86c590c215141fbd2ca3111631b9a175899a566a7ba9b44",
   "plugins/thread-notes/mcp.json": "f5405f5386593f62c781c81760aa4448281fe934c33a51afa2f5874d201cb73d",
-  "plugins/thread-notes/panel.html": "d01d7df1389a51596b9d330b0857894590e5699be469ffc06cf0c46d5e3cf29b",
-  "plugins/thread-notes/server.cjs": "21bdbc466846f3ba5f73d285be147e52e27a369cbff675b96432a733c6635200",
+  "plugins/thread-notes/panel.html": "69f912b0bd6edb48e71343771ce644de26f52bc19656d4ae553e9f115f7d8adb",
+  "plugins/thread-notes/server.cjs": "4eaba4fe8347f355c327a60742f1cbdd2728989a191ea0e268e43e555f11b2bb",
   "plugins/thread-notes/assets/icon.svg": "44ec7381ccdb3bc15c12fc0abdc3ccf8165d228b282279d44286984111177216",
   "plugins/thread-notes/THIRD-PARTY.txt": "918b82868433ce5d564210d73243d9ba010b4a21e2db0e41c7ff04a1572922f0",
   "plugins/thread-notes/skills/thread-notes/SKILL.md": "a4355fd17424682f1b2d1b4b0065ff9d2d33ddde2cdb5348b0b5b481534e67b1",

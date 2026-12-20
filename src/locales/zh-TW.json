@@ -72,7 +72,7 @@
   "quota": "已達使用上限，請稍後再試。",
   "unsafe": "無法啟動獨立的摘要工作。",
   "generation": "摘要失敗，筆記維持原狀。",
-  "notSavedChat": "請開啟已儲存在這台電腦 的對話。",
+  "notSavedChat": "請開啟已儲存在這台電腦的對話。",
   "localError": "請保持面板開啟並重試。",
   "readError": "無法讀取筆記，請重試。",
   "saveError": "無法儲存筆記。",

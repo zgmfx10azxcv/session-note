@@ -59,7 +59,7 @@ class Panel(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.server = subprocess.Popen(
-            ["node", str(PLUGIN / "server.cjs")], text=True, stdin=subprocess.PIPE,
+            [os.environ.get("PANEL_NODE", "node"), str(PLUGIN / "server.cjs")], encoding="utf-8", stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, env=dict(os.environ, THREAD_NOTES_TEST_DIR=tmp.name))
         self.addCleanup(self.shutdown)
         self.seq = 0
@@ -128,7 +128,7 @@ class Panel(unittest.TestCase):
         self.page.evaluate("""opts=>{
           Object.assign(window,opts);
           const f=document.createElement('iframe');f.srcdoc=html;document.body.append(f);
-        }""", dict(html=(PLUGIN / "panel.html").read_text(), version=version, locale=locale, theme=theme))
+        }""", dict(html=(PLUGIN / "panel.html").read_text(encoding="utf-8"), version=version, locale=locale, theme=theme))
         self.page.wait_for_function("window.delivered")
         self.f = self.page.frames[-1]
         if supported and not self.model_error:

@@ -37,6 +37,8 @@ Use the native ChatGPT desktop app with local plugins. Use a disposable checkout
 powershell.exe -NoProfile -NonInteractive -File .\tests\windows.ps1
 ```
 
+With Python and the Playwright headless shell available, run `py -X utf8 -B tests/panel.py` to exercise the same panel on Windows. Set `PANEL_NODE` to the absolute path of the bundled Node executable. Use a disposable profile to verify SN-03 in a restricted PowerShell process. Do not change machine policy.
+
 ## Before sending a pull request
 
 1. Keep changes focused. Edit files in `src/` and rebuild the tracked `panel.html`, `server.cjs` and `THIRD-PARTY.txt` together. Check for new upstream notices.

@@ -22,3 +22,18 @@ export function checksums(root, names = files) {
     return [name, createHash('sha256').update(readFileSync(path)).digest('hex')];
   }));
 }
+
+// Windows Codex may print an extended-length path in both JSON and errors.
+export function localPath(path,win=windows) {
+  return win ? path.replace(/^\\\\\?\\(?=[a-z]:\\)/i,'') : path;
+}
+
+export function reportsMissingSource(stderr,dest,win=windows) {
+  const marker='\x60local-thread-notes\x60 at ';
+  const normalize=path=>win?localPath(path,true).replaceAll('/','\\').toLowerCase():path;
+  return stderr.split(/\r?\n/).some(line=>{
+    const index=line.indexOf(marker);
+    if(index<0)return false;
+    return normalize(line.slice(index+marker.length)).startsWith(normalize(dest)+':');
+  });
+}

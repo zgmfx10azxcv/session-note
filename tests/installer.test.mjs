@@ -453,3 +453,54 @@ test('unknown recovery records cannot discard an interrupted backup',t=>{
   install();
   assert.deepEqual(checksums(dest),checksums(root));
 });
+
+test('SN-01 recognizes only the intended extended Windows path',async()=>{
+  const {reportsMissingSource}=await import('../scripts/runtime.mjs');
+  const dest='C:\\使用者\\Session Note\\marketplace';
+  const prefix='- \x60local-thread-notes\x60 at \\\\?\\';
+  assert(reportsMissingSource(prefix+dest.toLowerCase()+': missing',dest,true));
+  assert(!reportsMissingSource(prefix+dest+'-other: missing',dest,true));
+  assert(!reportsMissingSource(prefix.replace('local-thread','other')+dest+': missing',dest,true));
+});
+
+test('late health check failure restores the installed but disabled version',t=>{
+  const {client,install,dest}=setup(t);
+  install();
+  writeFileSync(join(dest,manifest),JSON.stringify({name:'thread-notes',version:'0.7.0'}));
+  client.enabled=null;
+  client.installed=()=>({installed:true,enabled:!!client.enabled});
+  client.disable=v=>{assert.equal(v,'0.7.0');assert.equal(client.enabled,v);client.enabled=null;};
+  client.checkLaunch=()=>{throw new Error('SN-04');};
+  assert.throws(install,/SN-04/);
+  assert.equal(client.enabled,null);
+  assert.equal(JSON.parse(readFileSync(join(dest,manifest))).version,'0.7.0');
+  delete client.checkLaunch;
+  install();
+  assert.equal(client.enabled,version);
+});
+
+test('fresh failed activation removes the cached plugin before the source',t=>{
+  const {client,install,dest}=setup(t);
+  let removed=false;
+  client.checkLaunch=()=>{throw new Error('SN-04');};
+  client.uninstall=()=>{assert.equal(client.source().root,dest);removed=true;};
+  assert.throws(install,/SN-04/);
+  assert(removed);
+  assert(!client.source());
+  assert(!existsSync(dest));
+});
+
+test('interrupted activation restores disabled state before another attempt',t=>{
+  const {base,dest,install,client}=setup(t);
+  install();
+  writeFileSync(join(dest,manifest),JSON.stringify({name:'thread-notes',version:'0.7.0'}));
+  interrupt(base,version,'enable');
+  const journal=join(base,'.install-lock/state.json');
+  const state=JSON.parse(readFileSync(journal));
+  writeFileSync(journal,JSON.stringify({...state,installed:true,enabled:false}));
+  const restored=[];
+  client.disable=v=>{restored.push(v);client.enabled=null;};
+  install();
+  assert.deepEqual(restored,['0.7.0']);
+  assert.equal(client.enabled,version);
+});

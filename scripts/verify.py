@@ -44,7 +44,7 @@ require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "
 runtime = {
     "install.ps1", "scripts/windows/mcp.json", "scripts/windows/run.ps1",
     "scripts/windows/runtime-sha256.json", "tests/windows.ps1",
-    ".agents/plugins/marketplace.json", "install.sh", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
+    ".agents/plugins/marketplace.json", "install.sh", "scripts/install.sh", "scripts/install.mjs", "scripts/disable.mjs", "scripts/github.sh", "scripts/check.mjs",
     "scripts/transaction.mjs", "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
     "docs/images/version.svg", "PUBLISHING.md", "SPEC.md", "CONTRIBUTING.md", "THIRD_PARTY.md", "CHANGELOG.md", "package.json",
@@ -54,7 +54,7 @@ runtime.update("plugins/thread-notes/" + path for path in (
     "THIRD-PARTY.txt", "skills/thread-notes/SKILL.md"))
 require(runtime <= tree.keys(), "Missing runtime or documentation file.")
 require(all(n in runtime for n in tree if n.startswith("plugins/")), "Review new plugin files before distribution.")
-require({"scripts/verify.py", "src/build.mjs", "tests/plugin.test.mjs", "tests/installer.test.mjs", "tests/panel.py", "tests/requirements.txt", ".github/dependabot.yml", ".github/workflows/verify.yml"} <= tree.keys(), "Source tree incomplete.")
+require({"scripts/verify.py", "src/build.mjs", "tests/plugin.test.mjs", "tests/installer.test.mjs", "tests/panel.py", "tests/requirements.txt", ".github/dependabot.yml"} <= tree.keys(), "Source tree incomplete.")
 for name in ("README.md", "README.zh-TW.md", "RELEASE.md", "SPEC.md", "docs/images/version.svg", "src/engine.mjs"):
     require(v.encode() in tree[name], f"Update {name} for {v}")
 
@@ -117,6 +117,10 @@ for name, requirements, install in (
     ("README.zh-TW.md", "系統需求", "安裝或更新"),
 ):
     doc = tree[name].decode()
+    for image in ("docs/images/session-note.png","docs/images/windows.png","docs/images/sidebar.png"):
+        require(image in doc and tree.get(image,b"").startswith(b"\x89PNG\r\n\x1a\n"), f"Missing screenshot {image} in {name}")
+    for code in ("SN-01","SN-02","SN-03","SN-04"):
+        require(code in doc, f"Missing recovery step {code} in {name}")
     sections = re.split(r"^## ", doc, flags=re.M)[1:]
     headings = [section.partition("\n")[0] for section in sections]
     require(headings[:2] == [requirements, install], f"Expected requirements then installation in {name}")

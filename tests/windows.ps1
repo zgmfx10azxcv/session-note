@@ -81,6 +81,15 @@ foreach ($item in @('.agents','LICENSE','plugins')) {
 }
 Copy-Item (Join-Path $repo 'scripts/windows/runtime-sha256.json') (Join-Path $copy 'scripts/runtime-sha256.json') -Force
 Set-Location $copy
+$savedMarket = Join-Path $fixture 'preserved'
+[IO.Directory]::Move($market,$savedMarket)
+try {
+    $ErrorActionPreference = 'Continue'
+    $output = & $testNode (Join-Path $copy 'scripts/install.mjs') --managed 2>&1
+} catch { $output = $_.Exception.Message }
+finally { $ErrorActionPreference = 'Stop'; [IO.Directory]::Move($savedMarket,$market) }
+if (($output -join ' ') -notmatch 'SN-01') { throw "Missing recovery message $output" }
+Assert-Installed
 & $testNode scripts/check.mjs
 if ($LASTEXITCODE) { throw 'Layout check failed' }
 & $testNode --test tests/plugin.test.mjs tests/installer.test.mjs

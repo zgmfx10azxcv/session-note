@@ -1,6 +1,13 @@
 # Changelog · 版本紀錄
 
-## [0.7.0](RELEASE.md) · macOS + Windows 11
+## [0.7.1](RELEASE.md) · macOS + Windows 11
+
+- Verify the launcher and installed cache before reporting success. Restore the previous version and enabled state on a failed update.
+- Check local PowerShell script support, verify downloads with .NET SHA-256 and recognize extended Windows paths in SN-01.
+- 安裝成功前會核對快取並啟動外掛。更新失敗時會還原先前版本與啟用狀態。
+- Windows 先檢查本機腳本能否執行，改用 .NET 驗證下載檔，修正部分路徑無法顯示 SN-01 的問題。
+
+## 0.7.0 · macOS + Windows 11
 
 - Windows 11 x64 now uses the native desktop app. Install, update or repair with one PowerShell command. The macOS command stays the same.
 - Both installers check file hashes and the active plugin. Failed registration and interrupted updates use the same local recovery process. Ambiguous recovery data is preserved.

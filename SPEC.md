@@ -1,10 +1,12 @@
-# Session Note 0.7.0
+# Session Note 0.7.1
 
 ## Installation
 
 On macOS both READMEs use Bash or Zsh command substitution in a subshell to buffer the stable GitHub Raw installer. Only a successful curl invocation passes the script to Bash through a here-string, even if a failed download produced the complete script. The script and tagged archive are downloaded over HTTPS without credentials. The bootstrap pins the release tag and verifies the installer files, launcher and runtime manifest against embedded SHA-256 checksums before executing the managed installer. Trust in GitHub and the stable branch remains necessary.
 
 Windows PowerShell downloads the stable script before executing it. The Windows installer fetches individual files from the pinned tag over HTTPS. It verifies each SHA-256 digest, substituting the native MCP manifest, launcher and runtime manifest from `scripts/windows`. It checks the installation directory owner and rejects reparse points. The native launcher resolves the OpenAI.Codex package on every start and checks the notes directory. A Windows CLI listing without source metadata can identify only the exact managed path. The launcher uses the bundled tools without WSL.
+
+Windows runs a disposable local script with the same Windows PowerShell executable as the launcher (SN-03) and uses .NET SHA-256. Managed installs test the MCP initialization response with temporary notes, then check installed hashes and repeat the handshake in the CLI cache before commit (SN-04). No chat or model is used for startup checks. A rollback re-registers the previous runtime and restores a previously disabled plugin through Codex configuration, changing only its enabled flag. Restoration failures retain the journal for retry.
 
 A separate SQLite file holds an OS lock during installation. No notes or credentials enter it. A journal in `.install-lock` records the previous and expected runtime hashes before activation. If an update stops between the two directory moves, the next run restores the verified local backup before asking the CLI to load its manifest. A marked installation with valid identity and version can be repaired even if runtime files are missing. The recovery journal captures the surviving files and skips activation of incomplete backups. Identity conflicts and unexpected links in runtime paths stop installation. Incomplete or ambiguous backups are retained for review. Older empty locks have a 15-minute grace period. The lock and temporary files live under Session Note, separate from ThreadNotes.
 

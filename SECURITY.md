@@ -4,7 +4,7 @@ Use the repository’s **Security → Report a vulnerability** option when avail
 
 Never attach a real conversation, notes database, account credentials, API keys, private file paths or unredacted logs. Reports are triaged against the current release. Please identify older versions if a regression is involved.
 
-Local MCP servers run with your user permissions. Review `plugins/thread-notes/mcp.json`, the source and the prebuilt artifacts before enabling a new version. The [privacy guide](PRIVACY.md) explains the local database, assistant tools and optional summary workflow.
+Local MCP servers run with your user permissions. Review `plugins/thread-notes/mcp.json` on macOS or `scripts/windows/mcp.json` and `scripts/windows/run.ps1` on Windows, along with the installer, the source and the prebuilt artifacts before enabling a new version. The [privacy guide](PRIVACY.md) explains the local database, assistant tools and optional summary workflow.
 
 ## 安全問題
 

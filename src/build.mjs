@@ -48,7 +48,7 @@ const bootstrap=join(root,'install.sh');
 const version=JSON.parse(read(join(root,'package.json'))).version;
 const inputs=checksums(root,[
   'package.json','plugins/thread-notes/run.sh','scripts/runtime-sha256.json',
-  ...['install.sh','install.mjs','managed.mjs','transaction.mjs','check.mjs','runtime.mjs'].map(n=>'scripts/'+n)
+  ...['install.sh','install.mjs','disable.mjs','managed.mjs','transaction.mjs','check.mjs','runtime.mjs'].map(n=>'scripts/'+n)
 ]);
 const hashes=Object.entries(inputs).map(([name,sum])=>sum+'  '+name).join('\n');
 const script=read(bootstrap).replace(/^  release=v[\d.]+$/m,'  release=v'+version)

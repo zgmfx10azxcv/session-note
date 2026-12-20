@@ -3,7 +3,7 @@ import {copyFileSync, lstatSync, mkdirSync, readFileSync,
 import {join, dirname} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {checksums, files} from './runtime.mjs';
-import {owned, withTransaction, marker, isManaged, snapshot, inventory, hasExtras, archivePrevious} from './transaction.mjs';
+import {restorePlugin,owned, withTransaction, marker, isManaged, snapshot, inventory, hasExtras, archivePrevious} from './transaction.mjs';
 const legacy = 'https://github.com/zgmfx10azxcv/session-note.git';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const conflict = () => { throw new Error('Another source owns local-thread-notes. Its registration was left unchanged. See README.'); };
@@ -58,7 +58,9 @@ export function installManaged({root, base, version, client}) {
     if (installedVersion && installedVersion.localeCompare(version,'en',{numeric:true}) > 0)
       throw new Error('A newer version is already installed. Refusing to downgrade.');
     const expected = json(join(root,'scripts/runtime-sha256.json'));
-    const wasEnabled = previous && client.installed()?.enabled;
+    const priorPlugin = previous && client.installed();
+    const state = {registered:!!previous,installed:!!priorPlugin && priorPlugin.installed!==false,
+      enabled:!!priorPlugin?.enabled};
     const before = migration ? snapshot(prior) : local;
     const repair = !!local && files.some(file=>!local[file]);
     const next = join(work,'next'), backup = join(work,'previous');
@@ -66,7 +68,7 @@ export function installManaged({root, base, version, client}) {
     try {
       stage(root, next, expected);
       if (migration) stage(prior,backup,before,Object.keys(before));
-      save({before,after:expected,registered:!!previous,enabled:!!wasEnabled,git:migration,repair});
+      save({before,after:expected,...state,git:migration,repair});
       if (migration) {
         client.removeSource();
         removed = true;
@@ -81,6 +83,7 @@ export function installManaged({root, base, version, client}) {
         added = true;
       }
       client.enable(version);
+      client.checkLaunch?.();
       const active = client.source();
       if (active?.marketplaceSource.sourceType !== 'local' ||
           realpathSync(active.root) !== realpathSync(dest) ||
@@ -96,12 +99,15 @@ export function installManaged({root, base, version, client}) {
           const current = client.source();
           if (current?.marketplaceSource.sourceType === 'local' && current.root === dest) added = true;
         }
-        if (added && !removed) client.removeSource();
+        if (added && !removed) {
+          client.uninstall?.();
+          client.removeSource();
+        }
         if (activated) renameSync(dest,next);
         if (removed || moved) {
           renameSync(backup,dest);
           if (removed && !added) client.addSource(dest);
-          if (wasEnabled && !repair) client.enable(identity(dest));
+          if (state.registered) restorePlugin(client,{...state,repair},identity(dest));
         }
       } catch (rollback) {
         retain();
