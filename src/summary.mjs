@@ -1,4 +1,4 @@
-import {failure,withEngine} from './engine.mjs';
+import {failure,withEngine,engineDirectory} from './engine.mjs';
 
 import { outputRule } from './languages.mjs';
 const maxTurns=24;
@@ -19,6 +19,7 @@ function clean(text){
     .replace(/(?:sk-|gh[oprsu]_|github_pat_|xox[baprs]-)[\w-]{12,}/gi,'[redacted]')
     .replace(/\bbearer\s+[a-z0-9._~+\/=-]+/gi,'[redacted]')
     .replace(/(?:password|api[_ -]?key|(?:access[_ -]?|refresh[_ -]?)?token|bearer|密碼|金鑰)["']?(?:\s*[=:：]\s*|\s+)(?:"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|「[^」\n]*」|[^\s，。]+)/gi,'[redacted]')
+    .replace(/(?:[a-z]:[\\/]|\\\\[^\\\s]+\\)[^\r\n"'<>\x60，。；、,;)]*/gi,'[path]')
     .replace(/(?:file:\/\/)?(?:\/Users\/|~\/|\/private\/(?:var|tmp)\/)[^\r\n"'<>\x60，。；、,;)]*/gi,'[path]')
     .replace(/[\t\n\r ]+/g,' ').trim();
 }
@@ -188,7 +189,7 @@ export async function generate(engine,threadId,requested,language='auto'){
   // The source thread is read-only. Only this new, unlisted context may receive a turn.
   const session=await call('thread/start',{
     ephemeral:true,model:model.id,modelProvider:'openai',allowProviderModelFallback:false,
-    cwd:'/',environments:[],sandbox:'read-only',approvalPolicy:'never',config:overrides,
+    cwd:engineDirectory,environments:[],sandbox:'read-only',approvalPolicy:'never',config:overrides,
     baseInstructions:instructions+' '+rule,developerInstructions:guide+' '+rule
   },'generation');
   const id=session.thread?.id;

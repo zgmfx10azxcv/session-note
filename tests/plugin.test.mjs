@@ -46,6 +46,27 @@ test('MCP manifest launches the server with a clean JSON-RPC stream',async()=>{
  }finally{await s.close()}
 });
 
+test('native launcher persists two independent notes across a restart', {timeout:45000}, async()=>{
+ const dir=temp();
+ const samples=[[randomUUID(),'藍橋 A','14:00'],[randomUUID(),'橙花 B','17:00']];
+ const first=await start(dir,'zh-TW',true);
+ try{
+  for(const [id,goal,thought] of samples){
+   const {token,binding,revision}=(await first.invoke(id,'open_thread_notes'))._meta.threadNotes.note;
+   assert.equal(revision,0);
+   const saved=await first.invoke(id,'save_note_panel',{token,binding,goal,thought});
+   assert.equal(saved._meta.threadNotes.note.goal,goal);
+  }
+ }finally{await first.close()}
+ const second=await start(dir,'zh-TW',true);
+ try{
+  for(const [id,goal,thought] of samples.reverse()){
+   const note=(await second.invoke(id,'open_thread_notes'))._meta.threadNotes.note;
+   assert.deepEqual([note.goal,note.thought,note.revision],[goal,thought,1]);
+  }
+ }finally{await second.close()}
+});
+
 test('面板入口只在對話中顯示，標記與 HTML 完整',async()=>{
  const s=await start(temp());
  try{
@@ -112,7 +133,7 @@ test('兩段對話互相隔離，跨服務程序重開可讀回，不覆蓋未�
   assert(!('aside' in note));assert.equal(note.author,'ai');
   assert.equal((await s.invoke(a,'load_note_panel',{revision:1}))._meta.threadNotes.note.author,'user');
   assert.equal((await s.invoke(b,'open_thread_notes'))._meta.threadNotes.note.revision,0);
-  assert.equal(statSync(join(dir,'notes.sqlite3')).mode & 0o077,0);
+  if(process.platform!=='win32')assert.equal(statSync(join(dir,'notes.sqlite3')).mode & 0o077,0);
  }finally{await s.close()}
 });
 test('同時寫入時僅接受一筆，保留最近 80 個版本',async()=>{
@@ -457,11 +478,12 @@ test('Panel reads and writes reject a different chat before returning any data',
  }finally{await s.close()}
 });
 
-test('Summary input and drafts redact structured secrets, bearer values and Mac paths',()=>{
+test('Summary input and drafts redact structured secrets, bearer values and local paths',()=>{
  const cases=[
   '{"password": "demo_hidden with spaces"}', '{"api_key":"demo_hidden"}',
   'Bearer: demo_hidden', 'APP_PASSWORD=demo_hidden', 'Token: Bearer demo_hidden.test.value', 'Authorization: Bearer demo_hidden',
   'github_pat_'+'demo_hidden_123456789', ['','Users','example','My Files','demo_hidden.txt'].join('/'),
+  'C:\\Users\\example\\My Files\\demo_hidden.txt', '\\\\server\\share\\demo_hidden', 'D:/Data/demo_hidden',
   '~/Library/Application Support/demo_hidden', '密碼：「demo_hidden with spaces」'
  ];
  for(const text of cases){

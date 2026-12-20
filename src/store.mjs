@@ -23,11 +23,12 @@ export function scopeFrom(meta = {}) {
 }
 
 const defaultFolder=()=>process.env.THREAD_NOTES_TEST_DIR ||
-  join(homedir(),'Library','Application Support','ThreadNotes');
+  (process.platform==='win32' ? process.env.SESSION_NOTE_DATA || join(process.env.LOCALAPPDATA,'ThreadNotes') :
+    join(homedir(),'Library','Application Support','ThreadNotes'));
 function checkedFile(folder){
   const file = join(folder,'notes.sqlite3');
   for (const p of [folder,file]) {
-    if (existsSync(p) && (lstatSync(p).isSymbolicLink() || lstatSync(p).uid !== process.getuid()))
+    if (existsSync(p) && (lstatSync(p).isSymbolicLink() || (process.platform!=='win32' && lstatSync(p).uid !== process.getuid())))
       throw new Error('Unsafe notes location');
   }
   return file;
@@ -47,7 +48,7 @@ export function savedUI(){
 }
 
 export function openStore(folder = defaultFolder()) {
-  process.umask(0o077);
+  if(process.platform!=='win32')process.umask(0o077);
   mkdirSync(folder,{recursive:true,mode:0o700});
   const db = new DatabaseSync(checkedFile(folder));
   db.exec(`PRAGMA busy_timeout=5000;
@@ -101,7 +102,7 @@ export function openStore(folder = defaultFolder()) {
       return {ok:true,note};
     } catch(e) { if(db.isTransaction) db.exec('ROLLBACK'); throw e; }
   }
-  // Preferences belong to this macOS user, not a chat revision. Create the table only on first edit.
+  // Preferences belong to this OS user, not a chat revision. Create the table only on first edit.
   const hasPrefs=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='language_preferences'");
   function preferences(){
     const result={ui:'auto',summary:'auto'};

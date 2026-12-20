@@ -24,7 +24,7 @@ const forModel = data => ({content:[{type:'text',text:JSON.stringify(data)}],str
 let store;
 const bound = handler => (args,extra)=>{
   const scope=scopeFrom(extra._meta);
-  if(!scope) return error('Open Session Note in a saved chat on this Mac. No notes were read or changed.','notSavedChat');
+  if(!scope) return error('Open Session Note in a saved chat on this computer. No notes were read or changed.','notSavedChat');
   try {
     store??=openStore();
     return handler(scope,args,extra);
@@ -82,7 +82,7 @@ mcp.registerTool('set_note_checked',{
 mcp.registerTool('save_note_panel',{title:'Save notes',description:'Save the fields edited in the sidebar.',inputSchema:updateSchema.extend({binding:panelBinding.optional()}),annotations:writable,_meta:privateUI},edit('user'));
 const summarizing=new Set();
 const explanations={
-  history:'Could not read this chat. Check that it is saved on this Mac and try again.',
+  history:'Could not read this chat. Check that it is saved on this computer and try again.',
   empty:'This chat has no text to summarize yet.',
   timeout:'The request timed out. Try again.',
   cancelled:'Summary canceled.',
@@ -97,7 +97,7 @@ const explanations={
 };
 const cloudRead={...annotations,openWorldHint:true};
 mcp.registerTool('set_note_language',{
-  title:'Set note language',description:'Save one language preference on this Mac. Only available to the sidebar.',
+  title:'Set note language',description:'Save one language preference on this computer. Only available to the sidebar.',
   inputSchema:z.strictObject({binding:panelBinding,kind:z.enum(['ui','summary']),locale:z.enum(choices),hostLocale:hostLanguage}),
   annotations:writable,_meta:privateUI
 },bound((scope,{binding,kind,locale,hostLocale})=>{

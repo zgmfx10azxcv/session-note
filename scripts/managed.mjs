@@ -3,7 +3,7 @@ import {copyFileSync, lstatSync, mkdirSync, readFileSync,
 import {join, dirname} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {checksums, files} from './runtime.mjs';
-import {withTransaction, marker, isManaged, snapshot, inventory, hasExtras, archivePrevious} from './transaction.mjs';
+import {owned, withTransaction, marker, isManaged, snapshot, inventory, hasExtras, archivePrevious} from './transaction.mjs';
 const legacy = 'https://github.com/zgmfx10azxcv/session-note.git';
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const conflict = () => { throw new Error('Another source owns local-thread-notes. Its registration was left unchanged. See README.'); };
@@ -35,7 +35,7 @@ function stage(src, dest, expected, names = files) {
 export function installManaged({root, base, version, client}) {
   const dest = join(base,'marketplace');
   mkdirSync(base, {recursive:true, mode:0o700});
-  if (!lstatSync(base).isDirectory() || lstatSync(base).uid !== process.getuid()) conflict();
+  if (!lstatSync(base).isDirectory() || !owned(lstatSync(base))) conflict();
   return withTransaction({base,dest,client,identity}, ({work,save,retain,preserve}) => {
     const present = lstatSync(dest,{throwIfNoEntry:false});
     if (present && !isManaged(dest)) conflict();
@@ -91,6 +91,11 @@ export function installManaged({root, base, version, client}) {
       save({committed:moved});
     } catch (error) {
       try {
+        // A CLI can persist a registration and then exit with an error.
+        if (activated && !previous && !added) {
+          const current = client.source();
+          if (current?.marketplaceSource.sourceType === 'local' && current.root === dest) added = true;
+        }
         if (added && !removed) client.removeSource();
         if (activated) renameSync(dest,next);
         if (removed || moved) {

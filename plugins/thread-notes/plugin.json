@@ -1,14 +1,14 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "thread-notes",
-  "version": "0.6.19",
-  "description": "Keep per-chat notes on this Mac. Choose separate languages for the sidebar and ChatGPT summaries.",
+  "version": "0.7.0",
+  "description": "Keep per-chat notes on this computer. Choose separate languages for the sidebar and ChatGPT summaries.",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Session Note",
         "shortDescription": "Notes and summaries per chat",
-        "longDescription": "Keep your Session Goal and Working Notes in the sidebar of each local chat on ChatGPT for Mac. Notes autosave on this Mac with version history. The interface follows ChatGPT and summaries follow your conversation by default. Set either language independently in Settings. Preview a summary before adding it. Summaries send an excerpt to ChatGPT and count toward account limits.",
+        "longDescription": "Keep your Session Goal and Working Notes in the sidebar of each local chat on ChatGPT for macOS and Windows. Notes autosave on this computer with version history. The interface follows ChatGPT and summaries follow your conversation by default. Set either language independently in Settings. Preview a summary before adding it. Summaries send an excerpt to ChatGPT and count toward account limits.",
         "category": "Productivity",
         "capabilities": [
           "Interactive",

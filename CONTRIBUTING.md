@@ -1,6 +1,6 @@
 # Contributing
 
-Use a Git checkout with Node.js 24+, npm and Python 3.9+ for the repository checks.
+On macOS, use a Git checkout with Node.js 24+, npm and Python 3.9+ for the repository checks.
 
 ## Build and test
 
@@ -12,7 +12,7 @@ python3 scripts/verify.py
 npm test
 ```
 
-The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- install.sh plugins/thread-notes scripts/runtime-sha256.json` after rebuilding an unchanged checkout to check for build drift.
+The tests run against the bundled server with temporary SQLite directories. Model and conversation fixtures do not consume ChatGPT usage. The native desktop application is needed for manual checks. Run `git diff --exit-code -- install.sh install.ps1 plugins/thread-notes scripts/runtime-sha256.json scripts/windows` after rebuilding an unchanged checkout to check for build drift.
 
 ## Panel regression tests
 
@@ -27,7 +27,15 @@ python tests/panel.py
 npm audit --audit-level=high --package-lock-only
 ```
 
-To use an existing headless shell, set `PANEL_BROWSER` to its executable path and skip the browser install. CI checks both Node majors on macOS 15 and the latest macOS runner. Dependabot checks npm, Python test dependencies and GitHub Actions weekly once enabled on GitHub. Review proposed changes and rebuild before merging.
+To use an existing headless shell, set `PANEL_BROWSER` to its executable path and skip the browser install.
+
+## Windows 11 local tests
+
+Use the native ChatGPT desktop app with local plugins. Use a disposable checkout with LF line endings. Run the following in a separate process. The harness reads both README commands, substitutes local files for network downloads and uses an isolated Codex profile. It tests both registration and removal with the bundled CLI, a simulated older Windows version, failed downloads, repair, the installed MCP launcher and Node tests.
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File .\tests\windows.ps1
+```
 
 ## Before sending a pull request
 
@@ -48,6 +56,6 @@ For local development only, run `bash scripts/install.sh --check` from a persist
 ## Promote a tested version
 
 1. Check the shared command in both READMEs and the version badge. Rebuild the root installer to pin the new tag and checksums. Test download failures, interrupted updates, missing files and upgrades with fictional data. Confirm that backups preserve extra files. Run `python3 scripts/verify.py --public` to verify the release files.
-2. Push main and the annotated version tag together. Wait for all four macOS/Node jobs on each ref to pass on the exact same commit. Never move a published version tag.
-3. Fast-forward `stable` to the verified commit. This is the only distribution branch. Check its four jobs, compare the Raw installer with the tested file and run a clean install and update from the documented command. Keep the previous version available until verification succeeds.
-4. Check repository visibility, open dependency alerts, the release notes and third-party notices. See [release checklist](PUBLISHING.md) before publishing a release. The workflow verifies commits without publishing them.
+2. Run local tests on both macOS and Windows 11 before pushing. Keep GitHub Actions disabled.
+3. Check repository visibility and review the changes. Push main, stable and a new annotated version tag atomically. Never move an existing version tag. Verify both branch heads, the peeled tag and both installer files.
+4. Follow the [release checklist](PUBLISHING.md) before a separately authorized public release.

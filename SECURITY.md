@@ -1,6 +1,6 @@
 # Security reports
 
-Use the repository’s **Security → Report a vulnerability** option when available. Include the plugin version, macOS and Node versions, impact, and the smallest reproduction using fictional data. If private reporting is unavailable, open an issue asking the maintainer to enable it. Leave the technical details out of that public request.
+Use the repository’s **Security → Report a vulnerability** option when available. Include the plugin version, OS and bundled Node versions, impact, and the smallest reproduction using fictional data. If private reporting is unavailable, open an issue asking the maintainer to enable it. Leave the technical details out of that public request.
 
 Never attach a real conversation, notes database, account credentials, API keys, private file paths or unredacted logs. Reports are triaged against the current release. Please identify older versions if a regression is involved.
 

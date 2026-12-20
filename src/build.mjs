@@ -55,3 +55,32 @@ const script=read(bootstrap).replace(/^  release=v[\d.]+$/m,'  release=v'+versio
   .replace(/(<<'HASHES'\n)[\s\S]*?^HASHES$/m,(_,start)=>start+hashes+'\nHASHES');
 if(!script.includes(hashes))throw new Error('Missing installer hash block');
 writeFileSync(bootstrap,script);
+
+// The Windows installer materializes the same layout with a native launcher.
+const windowsInputs = hashesForWindows();
+function hashesForWindows(){
+  const common = JSON.parse(read(join(root,'scripts/runtime-sha256.json')));
+  delete common['plugins/thread-notes/run.sh'];
+  const result = {};
+  const pin = (dest,source=dest) => {
+    const digest = checksums(root,[source])[source];
+    result[dest] = {source,digest};
+    return digest;
+  };
+  for(const name of Object.keys(common)) {
+    common[name]=pin(name,name==='plugins/thread-notes/mcp.json'?'scripts/windows/mcp.json':name);
+  }
+  common['plugins/thread-notes/run.ps1']=pin('plugins/thread-notes/run.ps1','scripts/windows/run.ps1');
+  writeFileSync(join(root,'scripts/windows/runtime-sha256.json'),JSON.stringify(common,null,2)+'\n');
+  pin('scripts/runtime-sha256.json','scripts/windows/runtime-sha256.json');
+  for(const name of Object.keys(inputs).filter(n=>n.endsWith('.mjs')||n==='package.json'))pin(name);
+  return result;
+}
+const powershell = join(root,'install.ps1');
+const pins = Object.entries(windowsInputs).map(([dest,{source,digest}])=>
+  "        '"+dest+"' = @('"+source+"', '"+digest+"')").join('\n');
+const windowsScript=read(powershell)
+  .replace(/\$release = 'v[\d.]+'/,"$release = 'v"+version+"'")
+  .replace(/(\$files = \[ordered\]@\{\n)[\s\S]*?^    }/m,(_,start)=>start+pins+'\n    }');
+if(!windowsScript.includes(pins))throw new Error('Missing PowerShell hash block');
+writeFileSync(powershell,windowsScript);

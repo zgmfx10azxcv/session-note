@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {installManaged} from '../scripts/managed.mjs';
-import {files, checksums} from '../scripts/runtime.mjs';
+import {files, checksums, windows, launcher} from '../scripts/runtime.mjs';
 
 const root = fileURLToPath(new URL('../',import.meta.url));
 const manifest = 'plugins/thread-notes/plugin.json';
@@ -33,7 +33,7 @@ function setup(t) {
   function legacy() {
     const dir = join(temp,'old');
     for (const file of files) {
-      if (file.endsWith('/run.sh')) continue;
+      if (file.endsWith('/'+launcher)) continue;
       mkdirSync(dirname(join(dir,file)),{recursive:true});
       copyFileSync(join(root,file),join(dir,file));
     }
@@ -72,7 +72,7 @@ test('activation failure restores the legacy runtime as a local source', t => {
   assert.throws(install,/Activation failed/);
   assert.equal(client.enabled,'0.6.12');
   assert.equal(client.source().root,dest);
-  assert(!existsSync(join(dest,'plugins/thread-notes/run.sh')));
+  assert(!existsSync(join(dest,'plugins/thread-notes/'+launcher)));
   client.reject = null;
   install();
   assert.equal(client.enabled,version);
@@ -138,7 +138,7 @@ function interrupt(base,version,phase) {
     const rename = fs.renameSync;
     fs.renameSync = (source,target) => {
       rename(source,target);
-      if (phase==='commit' && target.endsWith('/.install-lock/state.json') && ++journalWrites===3) process.exit(71);
+      if (phase==='commit' && target===join(base,'.install-lock','state.json') && ++journalWrites===3) process.exit(71);
       if (phase==='gap' && source===join(base,'marketplace')) process.exit(71);
       if (phase==='archive' && target.startsWith(join(base,'backup-'))) process.exit(71);
     };
@@ -289,7 +289,7 @@ test('keep nested extras outside the active plugin, including symlinks',t=>{
   const extra='plugins/thread-notes/assets/user';
   mkdirSync(join(dest,extra));
   writeFileSync(join(dest,extra,'a'),'keep');
-  symlinkSync(temp,join(dest,extra,'link'));
+  symlinkSync(temp,join(dest,extra,'link'),windows?'junction':'dir');
   install();
   install();
   const copies=readdirSync(base).filter(n=>n.startsWith('backup-'));
@@ -301,9 +301,9 @@ test('keep nested extras outside the active plugin, including symlinks',t=>{
 test('a symlink in a required path cannot trigger automatic repair',t=>{
   const {dest,install}=setup(t);
   install();
-  const file='plugins/thread-notes/panel.html';
-  rmSync(join(dest,file));
-  symlinkSync(join(root,file),join(dest,file));
+  const file='plugins/thread-notes/assets';
+  rmSync(join(dest,file),{recursive:true});
+  symlinkSync(join(root,file),join(dest,file),windows?'junction':'dir');
   assert.throws(install,/symlink/);
 });
 
@@ -346,7 +346,7 @@ test('an old empty lock with a single legacy backup recovers after the grace per
 });
 
 // Exercise the exact README commands offline. Only the final installer is
-// replaced with a marker so CI never modifies a developer's ChatGPT profile.
+// replaced with a marker so tests never modify a developer's ChatGPT profile.
 function bootstrap(t) {
   const {temp} = setup(t);
   const work = join(temp,'temp folder');
@@ -387,7 +387,7 @@ if [[ "$FAIL" == archive && "$*" != *"$raw" ]]; then exit 18; fi
 `,{mode:0o700});
   return (shell,source,fail='') => {
     const text=readFileSync(join(root,source),'utf8');
-    const entry=source.endsWith('.sh') ? text : text.split(/^## /m)[1].match(/^```sh\n([^\n]+)\n```/m)?.[1];
+    const entry=source.endsWith('.sh') ? text : text.split(/^## /m)[2].match(/^```sh\n([^\n]+)\n```/m)?.[1];
     assert.ok(entry,source);
     const args=['-c',entry];
     const result = spawnSync(shell,['-f',...args],{
@@ -403,7 +403,7 @@ if [[ "$FAIL" == archive && "$*" != *"$raw" ]]; then exit 18; fi
   };
 }
 
-for (const shell of ['zsh','bash']) {
+for (const shell of windows ? [] : ['zsh','bash']) {
   for (const source of ['README.md','README.zh-TW.md','scripts/github.sh']) {
     test(source+' GitHub Raw command checks both downloads in '+shell,t=>{
       const run=bootstrap(t);
@@ -412,3 +412,44 @@ for (const shell of ['zsh','bash']) {
     });
   }
 }
+
+test('a failed first registration cannot leave a stale local source',t=>{
+  const {client,install,dest}=setup(t);
+  const register=client.addSource.bind(client);
+  client.addSource=dir=>{ register(dir); throw new Error('Partial registration'); };
+  assert.throws(install,/Partial registration/);
+  assert.equal(client.source(),null);
+  assert(!existsSync(dest));
+  client.addSource=register;
+  install();
+  assert.equal(client.enabled,version);
+});
+
+test('unreadable recovery state preserves the active folder and journal',t=>{
+  const {base,dest,install}=setup(t);
+  install();
+  const lock=join(base,'.install-lock');
+  mkdirSync(lock);
+  const path=join(lock,'state.json');
+  writeFileSync(path,'{');
+  assert.throws(install,/Cannot safely restore/);
+  assert.equal(readFileSync(path,'utf8'),'{');
+  assert.deepEqual(checksums(dest),checksums(root));
+});
+
+test('unknown recovery records cannot discard an interrupted backup',t=>{
+  const {base,dest,install}=setup(t);
+  install();
+  interrupt(base,version,'gap');
+  const state=join(base,'.install-lock','state.json');
+  const record=JSON.parse(readFileSync(state));
+  const backup=join(base,record.work,'previous');
+  writeFileSync(state,JSON.stringify({work:record.work,unknown:true}));
+  assert.throws(install,/Cannot safely restore/);
+  assert(!existsSync(dest));
+  assert.deepEqual(checksums(backup),checksums(root));
+  assert(existsSync(state));
+  writeFileSync(state,JSON.stringify(record));
+  install();
+  assert.deepEqual(checksums(dest),checksums(root));
+});

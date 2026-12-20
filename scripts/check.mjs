@@ -1,5 +1,5 @@
 // Verify the folder layout and release identity without invoking a plugin.
-import {checksums} from './runtime.mjs';
+import {checksums, windows, launcher} from './runtime.mjs';
 import {fileURLToPath} from 'node:url';
 import assert from 'node:assert/strict';
 import {readFileSync,lstatSync} from 'node:fs';
@@ -25,9 +25,10 @@ assert(read(dir+'panel.html').includes(plugin.version));
 assert(read(dir+'server.cjs').includes(plugin.version));
 assert.equal(plugin.extensions['com.openai'].interface.displayName,'Session Note');
 assert.deepEqual(json(dir+'mcp.json').mcpServers,{
-  'thread-notes':{type:'stdio',command:'bash',args:['${PLUGIN_ROOT}/run.sh'],cwd:'${PLUGIN_ROOT}'}
+  'thread-notes':{type:'stdio',command:windows?'powershell':'bash',
+    args:windows?['-NoLogo','-NoProfile','-NonInteractive','-File','${PLUGIN_ROOT}/run.ps1']:['${PLUGIN_ROOT}/run.sh'],cwd:'${PLUGIN_ROOT}'}
 });
-assert.match(read(dir+'run.sh'),/server\.cjs/);
+assert.match(read(dir+launcher),/server\.cjs/);
 assert.match(read(dir+'skills/thread-notes/SKILL.md'),/^name: thread-notes$/m);
 assert.match(read(dir+'assets/icon.svg'),/<svg/);
 assert.match(read(dir+'panel.html'),/<title>Session Note<\/title>/);

@@ -1,6 +1,6 @@
 {
   "name": "local-thread-notes-build",
-  "version": "0.6.19",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "dependencies": {
@@ -14,7 +14,7 @@
   "engines": {
     "node": ">=24"
   },
-  "description": "Build and test Session Note, a local sidebar for Codex chats on macOS.",
+  "description": "Build and test Session Note, a local sidebar for Codex chats on macOS and Windows.",
   "author": "William Lin",
   "repository": {
     "type": "git",

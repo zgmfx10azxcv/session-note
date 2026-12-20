@@ -1,4 +1,4 @@
-"""Check tracked files and the curl installation instructions."""
+"""Check tracked files and both native installation paths."""
 import hashlib
 import json
 import re
@@ -42,6 +42,8 @@ v = version("plugins/thread-notes/plugin.json")
 require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", v) and v == version("package.json") == version("package-lock.json"), "Version mismatch")
 require(json.loads(tree["package-lock.json"])["packages"][""]["version"] == v, "Lockfile root version mismatch")
 runtime = {
+    "install.ps1", "scripts/windows/mcp.json", "scripts/windows/run.ps1",
+    "scripts/windows/runtime-sha256.json", "tests/windows.ps1",
     ".agents/plugins/marketplace.json", "install.sh", "scripts/install.sh", "scripts/install.mjs", "scripts/github.sh", "scripts/check.mjs",
     "scripts/transaction.mjs", "scripts/managed.mjs", "scripts/runtime.mjs", "scripts/runtime-sha256.json",
     "LICENSE", "PRIVACY.md", "SECURITY.md", "README.md", "README.zh-TW.md", "RELEASE.md",
@@ -73,6 +75,23 @@ inputs = {"plugins/thread-notes/run.sh","package.json","scripts/install.sh","scr
 inputs.update(n for n in tree if n.startswith("scripts/") and n.endswith(".mjs"))
 require(pinned == {name:hashlib.sha256(tree[name]).hexdigest() for name in inputs}, "Run npm run build to refresh the installer hashes")
 wrapper = tree["scripts/github.sh"].decode()
+ps = tree["install.ps1"].decode("ascii")
+require(f"    $release = 'v{v}'\n" in ps, "Wrong Windows tag")
+win_command = '& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.ps1 -ErrorAction Stop)))'
+def digest(name):
+    return hashlib.sha256(tree[name]).hexdigest()
+
+manifest = json.loads(tree["scripts/runtime-sha256.json"])
+sources = {name: name for name in manifest if name != "plugins/thread-notes/run.sh"}
+sources.update({"plugins/thread-notes/"+f: "scripts/windows/"+f for f in ("mcp.json","run.ps1")})
+require(json.loads(tree["scripts/windows/runtime-sha256.json"]) ==
+        {n:digest(s) for n,s in sources.items()}, "Windows runtime checksum mismatch")
+sources.update({n:n for n in inputs if n.endswith(".mjs") or n == "package.json"})
+sources["scripts/runtime-sha256.json"] = "scripts/windows/runtime-sha256.json"
+matches = re.findall(r"^        '([^']+)' = @\('([^']+)', '([0-9a-f]{64})'\)$", ps, re.M)
+require(len(matches) == len(sources) and
+        {n:(s,h) for n,s,h in matches} == {n:(s,digest(s)) for n,s in sources.items()},
+        "Rebuild the Windows installer and review file mapping")
 require([line for line in wrapper.splitlines() if line and not line.startswith("#")] == [public],
         "GitHub Raw command mismatch")
 for name in ("scripts/github.sh", "install.sh", "scripts/install.sh"):
@@ -102,6 +121,8 @@ for name, requirements, install in (
     headings = [section.partition("\n")[0] for section in sections]
     require(headings[:2] == [requirements, install], f"Expected requirements then installation in {name}")
     blocks = re.findall(r"```sh\n(.*?)\n```", sections[1], re.S)
+    windows = re.findall(r"```powershell\n(.*?)\n```", sections[1], re.S)
+    require(windows == [win_command] and doc.count(win_command) == 1, f"Check the Windows command in {name}")
     require(blocks == [public] and doc.count(public) == 1, f"Check the shared install and update command in {name}")
     require(not re.search(r"\.zip\b|SHA256SUMS|gh repo read-file|gh auth status", doc, re.I), f"Obsolete installer in {name}")
 print(f"Verified {len(tree)} tracked files and both READMEs for v{v}.")

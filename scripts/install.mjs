@@ -1,8 +1,10 @@
 import {spawnSync} from 'node:child_process';
 import {lstatSync, readFileSync, realpathSync} from 'node:fs';
-import {join} from 'node:path';
+import {join, dirname, resolve, relative} from 'node:path';
 import {homedir} from 'node:os';
 import {fileURLToPath} from 'node:url';
+import {isManaged} from './transaction.mjs';
+import {windows} from './runtime.mjs';
 import {installManaged, missingSource} from './managed.mjs';
 
 const root = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
@@ -12,11 +14,11 @@ const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).ver
 const mode = process.argv[2];
 
 function install() {
-  const candidates = ['/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'];
-  if (mode !== '--managed') candidates.push('codex','/opt/homebrew/bin/codex','/usr/local/bin/codex');
+  const candidates = windows ? [resolve(dirname(process.execPath),'../../codex.exe')] : ['/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex'];
+  if (!windows && mode !== '--managed') candidates.push('codex','/opt/homebrew/bin/codex','/usr/local/bin/codex');
   const cli = candidates.find(bin => spawnSync(bin, ['plugin','add','--help'], {stdio:'ignore'}).status === 0);
-  if (!cli) throw new Error('Install or update ChatGPT in /Applications to get plugin support.');
-  const base = join(homedir(),'Library','Application Support','Session Note');
+  if (!cli) throw new Error('Install or update the ChatGPT desktop app to get plugin support.');
+  const base = windows ? join(process.env.LOCALAPPDATA,'Session Note') : join(homedir(),'Library','Application Support','Session Note');
   const dest = join(base,'marketplace');
   function command(...args) {
     const listing = mode === '--managed' && args[0] === 'marketplace' && args[1] === 'list';
@@ -33,7 +35,23 @@ function install() {
     return result.stdout;
   }
   const client = {
-    source: () => JSON.parse(command('marketplace','list','--json')).marketplaces.find(m => m.name === market),
+    source() {
+      const entry = JSON.parse(command('marketplace','list','--json')).marketplaces.find(m => m.name === market);
+      if (windows && entry?.root) {
+        // The Windows CLI may return an extended-length drive path.
+        entry.root = entry.root.replace(/^\\\\\?\\(?=[A-Za-z]:\\)/,'');
+        // Some Windows builds list only name and root. Only infer a local
+        // source for our exact managed path, never for a checkout or Git cache.
+        if (/^[a-z]:\\/i.test(entry.root) && relative(entry.root,dest) === '') {
+          entry.root = dest;
+          if (!entry.marketplaceSource && (isManaged(dest) || !lstatSync(dest,{throwIfNoEntry:false})))
+            entry.marketplaceSource = {sourceType:'local',source:dest};
+        }
+      }
+      if (entry && !entry.marketplaceSource?.sourceType)
+        throw new Error('Cannot verify local-thread-notes source. Existing registration left unchanged.');
+      return entry;
+    },
     installed: () => JSON.parse(command('list','--marketplace',market,'--json')).installed.find(p => p.pluginId === plugin),
     addSource: dir => command('marketplace','add',dir),
     removeSource: () => command('marketplace','remove',market),
@@ -59,16 +77,18 @@ function install() {
       throw error;
     }
   }
-  console.log('Session Note ' + version + ' installed and enabled. Reopen the right sidebar in a local Codex chat.');
+  console.log('Session Note ' + version + ' installed and enabled. Restart ChatGPT and open the right sidebar in a local Codex chat.');
 }
 try { install(); }
 catch (error) {
   const hint = {
-    EACCES:'Check write access to your Library/Application Support folder. Do not use sudo.',
-    EPERM:'macOS denied access. Check Terminal permissions and your workspace policy.',
+    EACCES:'Check write access to your application data folder.',
+    EPERM:'Close ChatGPT, check permissions and retry. Keep the installation and backup folders.',
+    EBUSY:'Close ChatGPT and retry. Keep the installation and backup folders.',
     ENOSPC:'Free some disk space and run the same command again.',
-    EROFS:'The destination is read-only. Choose a writable macOS user profile.'
+    EROFS:'The destination is read-only. Choose a writable user profile.'
   }[error.code];
-  console.error('Session Note: ' + (hint || error.message));
+  console.error('Session Note: ' + error.message);
+  if (hint) console.error(hint);
   process.exitCode = 1;
 }

@@ -1,25 +1,33 @@
-# Session Note [![macOS v0.6.19](docs/images/version.svg)](CHANGELOG.md)
+# Session Note [![macOS + Windows 11 v0.7.0](docs/images/version.svg)](CHANGELOG.md)
 
 [繁體中文](README.zh-TW.md) · [Privacy](PRIVACY.md) · [Release notes](RELEASE.md) · [Security](SECURITY.md)
 
 ## Requirements
 
-- Install [ChatGPT for Mac](https://chatgpt.com/download/) in `/Applications/ChatGPT.app`. Check that you can use local Codex chats, plugins and the right sidebar.
-- Update ChatGPT for Mac to **26.928.20710** or later and confirm you can use Codex.<br>
-  **You don’t need to install Git, GitHub CLI, Node.js or Codex CLI separately.**
-- Session Note supports local chats on macOS. Windows, mobile, web and cloud-only chats are unsupported.
+- Use the latest [ChatGPT desktop app](https://chatgpt.com/download/) with access to local Codex chats, plugins and the right sidebar. Only local chats are supported.
+- **macOS** requires ChatGPT 26.928.20710 or later in `/Applications/ChatGPT.app`.
+- **Windows 11 x64** requires the native desktop package (`OpenAI.Codex`) and permission to run local PowerShell scripts.
+- Both platforms use the bundled Node.js 24+ with SQLite and Codex CLI. **No separate WSL, Node.js, Codex CLI, Git or GitHub CLI installation is needed.**
 
 ## Install or update
 
-Paste this line into Terminal on your Mac. Use the same command to install, update or repair Session Note. Before updating, save your notes and close the panel.
+Use the same line for installation, updates and repairs. Save your notes and close the panel before updating. Run as your regular user.
+
+### macOS Terminal
 
 ```sh
 (s=$(curl -qfsSL https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.sh) && bash <<<"$s")
 ```
 
-The command downloads and runs the [installer](install.sh) from `stable`. Review the script before running it. It checks the release files before installation. Updates preserve notes, history, checkboxes and language settings.
+### Windows 11 · Windows PowerShell 5.1
 
-When you see `installed and enabled`, open a local Codex chat in ChatGPT for Mac. Select **+ → Session Note** in the right sidebar.
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -UseBasicParsing https://raw.githubusercontent.com/zgmfx10azxcv/session-note/stable/install.ps1 -ErrorAction Stop)))
+```
+
+Review the [macOS script](install.sh) or [Windows script](install.ps1) before running it. The command runs the installer from `stable`. It verifies release files and preserves notes, history, checkboxes and language settings.
+
+After `installed and enabled`, restart ChatGPT. In a local Codex chat, select **+ → Session Note** in the right sidebar. Screenshots show macOS.
 
 | Open Session Note in the sidebar | Session Note with an example note |
 | :---: | :---: |
@@ -29,7 +37,7 @@ When you see `installed and enabled`, open a local Codex chat in ChatGPT for Mac
 
 Keep a goal and a running work log beside each local Codex conversation. Switch chats to see that chat’s notes. Return to pick up where you left off.
 
-1. **Write a note.** Enter a **Session Goal** and **Working Notes**. Press ⌘S or wait for the blue dot and **Saved**. The checkbox next to the chat name is saved separately.
+1. **Write a note.** Enter a **Session Goal** and **Working Notes**. Press ⌘S (Ctrl+S on Windows) or wait for the blue dot and **Saved**. The checkbox next to the chat name is saved separately.
 2. **Summarize the conversation.** Select **Summarize** and review the draft. **Add to notes** fills an empty goal and appends to your work log. **Discard** leaves the note unchanged.
 3. **Restore a revision.** Open **History** to compare up to 80 revisions per chat. Restoring a different revision saves it as a new one.
 
@@ -39,13 +47,15 @@ Use the globe to set the interface and summary languages independently. Both def
 
 ## Privacy and AI usage
 
-Notes are stored on your Mac. Session Note runs a local Node.js process and has no developer-operated backend. In chats where you use notes, the assistant can read the current note and record confirmed progress.
+Notes are stored on this computer. Notes do not sync between devices. Session Note runs a local Node.js process and has no developer-operated backend. In chats where you use notes, the assistant can read the current note and record confirmed progress.
 
 Summarizing sends a conversation excerpt to ChatGPT through your signed-in account and counts toward its limits. No separate API key is required. [Read about storage, backup and deletion](PRIVACY.md).
 
 ## Uninstall
 
-Save your notes and close the panel. The last command unregisters the dedicated source. Skip it if you need it for other plugins.
+Save your notes and close the panel. Only run the last line for a dedicated source. Stop on any error.
+
+### macOS
 
 ```sh
 export PATH="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin:$PATH"
@@ -53,27 +63,35 @@ codex plugin remove thread-notes@local-thread-notes
 codex plugin marketplace remove local-thread-notes
 ```
 
-After unregistering, you can remove `~/Library/Application Support/Session Note/marketplace` in Finder. Keep your notes in `~/Library/Application Support/ThreadNotes`.
+### Windows 11
+
+```powershell
+$cli = Join-Path (Get-AppxPackage OpenAI.Codex).InstallLocation 'app\resources\codex.exe'
+& $cli plugin remove thread-notes@local-thread-notes
+& $cli plugin marketplace remove local-thread-notes
+```
+
+After unregistering, you can remove the `marketplace` subfolder of the installation directory. Keep the notes directory.
+
+| System | Installation directory | Notes directory |
+| --- | --- | --- |
+| macOS | `~/Library/Application Support/Session Note` | `~/Library/Application Support/ThreadNotes` |
+| Windows 11 | `%LOCALAPPDATA%\Session Note` | `%LOCALAPPDATA%\ThreadNotes` |
 
 ## Troubleshooting
 
-- **Install or update fails.** Wait for any running installer to finish, then retry the same command. It recovers from an interrupted update and replaces missing files when it can verify the source and version. Check the connection, free space and write access to your Library, and use the current command from this page. Use your regular account without sudo. If the installer asks you to wait 15 minutes, retry after that interval. For SN-01 or SN-02, see the recovery steps below. If a checksum mismatch persists, stop and follow [Security](SECURITY.md).
-- **Previous files saved.** When files differ or the folder contains extras, the installer keeps the old folder under `~/Library/Application Support/Session Note/backup-*`. Check it for personal files before removing it. Store your own files outside `marketplace`.
-- **Different source already registered.** The installer leaves other sources alone. For a development checkout, follow [Contributing](CONTRIBUTING.md).
-- **Missing card.** Check the local chat and workspace policy. Restart the app.
-- **Server cannot start, or the title or models are missing.** Check that ChatGPT is in /Applications, up to date and signed in, then select **Refresh**. Manual notes work when model discovery fails.
-- **Edits conflict.** Resolve one field at a time. Choosing the saved text keeps your edits to other fields.
-- **Chat changed.** Reopen the panel in the intended chat. A binding change clears the old view.
-- **Unsaved changes.** Keep the panel open, resolve conflicts or retry, and wait for Saved before quitting. A forced exit can interrupt a save.
+- **Download or verification failed.** The previous version stays in place. Check connectivity, disk space and permissions. If a checksum mismatch persists, stop and follow [Security](SECURITY.md).
+- **Interrupted update or locked files.** Wait for other installers to finish, close ChatGPT and retry the same command for automatic recovery. If prompted to wait 15 minutes, retry after that interval. Changed files or extra entries are preserved under `backup-*` in the installation directory.
+- **Missing card or models.** Check app updates, sign-in and workspace policy. Restart the app and select **Refresh**. If Windows blocks local scripts, contact your administrator. Manual notes work without model discovery.
+- **Conflicts or changed chat.** Resolve one field at a time and wait for **Saved** before closing. Reopen the panel in the intended chat.
 
 ### Recover a missing or unrecognized installation
 
-Use these steps only for the dedicated `local-thread-notes` source installed with the command above. If it belongs to a development checkout or you cannot confirm its origin, leave it in place and report the error. Keep `~/Library/Application Support/ThreadNotes` intact.
+Only use these steps for the dedicated `local-thread-notes` source installed above. Leave other sources alone. For a development checkout, see [Contributing](CONTRIBUTING.md).
 
-- **SN-01 · Missing marketplace folder**. Run the three commands under [Uninstall](#uninstall) to remove the stale registration. Skip Finder cleanup. Run the install command again.
-- **SN-02 · Missing or invalid plugin.json or marketplace.json**. Run the same three commands. Once unregistered, open `~/Library/Application Support/Session Note` in Finder. Rename `marketplace` to an unused name such as `marketplace-saved`. Keep this copy and run the install command again.
-
-If removal fails or recovery remains blocked, stop and keep both `Session Note` and `ThreadNotes` under `~/Library/Application Support`. Report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues). After an interrupted update, retry once and check the printed backup location. If you see `Keep the previous files in`, use **Go → Go to Folder** in Finder and paste that exact path. A hidden `.update-*/previous` folder may still hold your files.
+1. **SN-01** Missing registered folder. Run the [uninstall commands](#uninstall) for your system, skip folder cleanup and reinstall.
+2. **SN-02** Unrecognized plugin or marketplace. After unregistering, rename `marketplace` in the installation directory to an unused name such as `marketplace-saved` and reinstall.
+3. If removal fails, the recovery journal is unreadable or recovery remains blocked, stop. Keep the entire installation directory including hidden `.update-*/previous`, any printed backup path and your notes directory. Report the version and sanitized error via [Issues](https://github.com/zgmfx10azxcv/session-note/issues).
 
 ## Development and license
 

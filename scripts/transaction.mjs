@@ -5,11 +5,12 @@ import {lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync
   rmSync, rmdirSync, unlinkSync, writeFileSync} from 'node:fs';
 import {basename, join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
-import {checksums, files} from './runtime.mjs';
+import {checksums, files, windows, launcher} from './runtime.mjs';
 
 export const marker = '.session-note-managed';
 const stat = path => lstatSync(path,{throwIfNoEntry:false});
-const owned = info => info?.uid === process.getuid();
+// Windows validates directory ownership in PowerShell before starting Node.
+export const owned = info => !!info && (windows || info.uid === process.getuid());
 const directory = path => owned(stat(path)) && stat(path).isDirectory();
 const busy = 'Another Session Note installation is running. Wait for it to finish and retry.';
 const manual = 'Cannot safely restore this installation. Keep the Session Note folder and see README troubleshooting.';
@@ -44,7 +45,7 @@ export function hasExtras(dir, prefix='') {
 
 export function snapshot(dir) {
   // Up to 0.6.12 the manifest launched Node directly.
-  return checksums(dir,files.filter(name => name !== 'plugins/thread-notes/run.sh' || stat(join(dir,name))));
+  return checksums(dir,files.filter(name => name !== 'plugins/thread-notes/'+launcher || stat(join(dir,name))));
 }
 
 // The destination is derived solely from the validated journal directory.
@@ -88,11 +89,29 @@ function recover({base,lock,dest,client,identity}) {
     return;
   }
   if (!stat(state).isFile() || readdirSync(lock).length !== 1) throw new Error(manual);
-  const record = JSON.parse(readFileSync(state,'utf8'));
+  let record;
+  try { record = JSON.parse(readFileSync(state,'utf8')); }
+  catch { throw new Error(manual); }
+  if (!record || typeof record.work !== 'string') throw new Error(manual);
   if (!/^\.update-[a-zA-Z0-9]{6}$/.test(record.work)) throw new Error(manual);
   const work = join(base,record.work);
   if (!directory(work)) throw new Error(manual);
   const backup = join(work,'previous');
+  // Do not consume an unknown or truncated journal as an empty transaction.
+  const keys = Object.keys(record);
+  const hashes = value => value && typeof value === 'object' &&
+    !Array.isArray(value) && Object.keys(value).length > 0 &&
+    Object.entries(value).every(([name,sum])=>files.includes(name) &&
+      typeof sum === 'string' && /^[a-f0-9]{64}$/.test(sum));
+  if ('committed' in record) {
+    if (keys.length !== 2 || typeof record.committed !== 'boolean') throw new Error(manual);
+  } else if (keys.length !== 1) {
+    if (!hashes(record.after) || (record.before !== null && !hashes(record.before)) ||
+        typeof record.registered !== 'boolean' || typeof record.enabled !== 'boolean' ||
+        keys.some(key=>!['work','before','after','registered','enabled','git','repair'].includes(key)) ||
+        ['git','repair'].some(key=>key in record && typeof record[key] !== 'boolean'))
+      throw new Error(manual);
+  }
   // 0.6.17 wrote only {work} at commit. A marked previous directory
   // distinguishes this case from the initial empty journal. Never search
   // unrelated staging folders or roll back a completed installation.
@@ -151,8 +170,8 @@ export function withTransaction({base,dest,client,identity},run) {
       throw error;
     }
     recover({base,lock,dest,client,identity});
-    mkdirSync(lock,{mode:0o700});
     const work = mkdtempSync(join(base,'.update-'));
+    mkdirSync(lock,{mode:0o700});
     const state = join(lock,'state.json');
     let keep = false, keepWork = false;
     const save = record => {
